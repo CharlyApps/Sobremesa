@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.netlify/
+tmp/
+.DS_Store
+*.local
+.env
+.env.*
+!.env.example

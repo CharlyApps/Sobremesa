@@ -1,0 +1,315 @@
+@font-face {
+  font-family: Fraunces;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Nunito;
+  src: url('@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+:root {
+  --cream: #faf5e9;
+  --paper: #fffdf6;
+  --green: #194e3b;
+  --deep: #113b2b;
+  --red: #da3929;
+  --gold: #efab24;
+  --ink: #302a25;
+  --muted: #746959;
+  --rule: #e2dac9;
+  --serif: Fraunces, Georgia, serif;
+  --cloth: 23px;
+  color: var(--ink);
+  background: var(--cream);
+  font-family: Nunito, system-ui, sans-serif;
+  font-weight: 650;
+  -webkit-font-smoothing: antialiased;
+}
+* {box-sizing: border-box}
+body, h1, h2, h3, p, ol, ul, fieldset { margin: 0; padding: 0; }
+button, input, fieldset { color: inherit; font: inherit; border: 0; background: none; min-width: 0; }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0;
+  cursor: pointer;
+  font-weight: 850;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background .18s, color .18s, box-shadow .18s, transform .18s;
+}
+button:disabled {cursor: default; opacity: .58}
+button:focus-visible {outline: 3px solid var(--gold); outline-offset: 4px}
+svg {flex-shrink: 0}
+h2, h3 {font-family: var(--serif); color: var(--green); line-height: 1.1; font-weight: 800; letter-spacing: -.035em; text-wrap: balance}
+h2 {font-size: clamp(32px, 3.15vw, 46px)}
+h3 {font-size: 25px}
+#root {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+}
+#root::before, #root::after, .checks {
+  content: "";
+  display: block;
+  height: calc(2 * var(--cloth));
+  width: 100%;
+  flex: none;
+  background-color: var(--cream);
+  background-image: linear-gradient(to right, #df372a80 50%, transparent 50%), linear-gradient(#df372a80 50%, transparent 50%);
+  background-size: calc(var(--cloth) * 2) calc(var(--cloth) * 2);
+  background-position: center top;
+}
+#root::after {transform: scaleY(-1)}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: .062;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' d='M0 0h180v180H0z' filter='url(%23t)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+.home {
+  width: min(87%, 1080px);
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: clamp(68px, 8.5vw, 128px);
+  align-items: center;
+  margin: auto;
+  padding: 75px 0;
+}
+.rules-link {
+  position: absolute;
+  right: max(4%, calc((100vw - 1360px)/2));
+  top: calc(2 * var(--cloth) + 25px);
+  min-height: 42px;
+  padding: 0 17px;
+  font-size: 15px;
+  border: 1.5px solid var(--green);
+  border-radius: 40px;
+  color: var(--green);
+  gap: 8px;
+}
+.cover {background: var(--cream); text-align: center; min-width: 0; width: 100%; container-type: inline-size}
+.edition, .kicker {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-transform: uppercase;
+  color: var(--green);
+  font-weight: 950;
+  letter-spacing: .25em;
+  font-size: 3.28cqw;
+  gap: 3.3cqw;
+}
+.edition svg {width: 6.2cqw; height: auto; color: #e69c10}
+.flip {transform: scaleX(-1)}
+.wordmark {
+  color: var(--red);
+  font-family: Anton, Impact, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: 20.6cqw;
+  letter-spacing: -.014em;
+  line-height: 1.15;
+  margin-top: 2.1cqw;
+}
+.family {
+  width: 100%;
+  margin: 2.8cqw auto 0;
+  aspect-ratio: 576/464;
+  background: url('./assets/portada.jpg') no-repeat 50% 38.79% / 131.25% auto;
+  mix-blend-mode: multiply;
+  filter: brightness(1.115);
+}
+.details {
+  font-size: clamp(14px, 3.15cqw, 17px);
+  color: var(--green);
+  font-weight: 850;
+  display: flex;
+  gap: 3.1cqw;
+  justify-content: center;
+  align-items: center;
+  margin-top: 3.3cqw;
+}
+.details i {width: 5px; height: 5px; border-radius: 50%; background: var(--red)}
+.stack {position: relative; isolation: isolate}
+.stack::before, .stack::after {
+  position: absolute;
+  content: "";
+  inset: 1% 0;
+  border-radius: 26px;
+  border: 2px solid var(--green);
+  z-index: -1;
+  transform: rotate(-5.5deg);
+  background: var(--gold);
+  box-shadow: 2px 4px 0 #563d2210;
+}
+.stack::after {background: #e6533c; transform: rotate(5deg)}
+.paper {
+  background: var(--paper);
+  position: relative;
+  border: 2px solid var(--green);
+  border-radius: 26px;
+  text-align: center;
+  box-shadow: 1px 4px 0 #18483526, 0 16px 32px -18px #582f0d42;
+}
+.paper::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 7px;
+  border: 1px solid #184b3980;
+  border-radius: 18px;
+}
+.pip {width: 22px; height: 22px; color: var(--red); position: absolute; stroke-width: 1.5}
+.first {top: 25px; left: 25px}
+.last {bottom: 25px; right: 25px; transform: rotate(180deg)}
+.entry {padding: clamp(30px, 3.3vw, 48px) 11.5% clamp(50px, 5vw, 65px)}
+.motif {
+  display: block;
+  width: 84px;
+  aspect-ratio: 1;
+  background: url('./assets/olla.jpg') no-repeat 86.5% 90% / 431% auto;
+  margin: auto;
+  mix-blend-mode: multiply;
+}
+.motif-1 {background-image: url('./assets/guitarra.jpg')}
+.motif-2 {background-image: url('./assets/turno.jpg')}
+.motif-3 {background-image: url('./assets/corazon.jpg'); background-size: 386% auto; background-position: 85% 90%}
+.entry h2 {margin: 10px 0 29px}
+label {display: block; text-align: left; font-weight: 900; font-size: 16px}
+label + label {margin-top: 16px}
+.input {
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  border: 1.5px solid #c7bda9;
+  background: #fffefa;
+  border-radius: 13px;
+  padding: 0 16px;
+  gap: 12px;
+  height: 56px;
+  cursor: text;
+}
+.input:focus-within {border-color: var(--green); box-shadow: 0 0 0 3px #194e3b16}
+.input svg {width: 21px; color: #897c6c}
+input {font-size: 17px; font-weight: 750; flex: 1; outline: 0; height: 100%; padding: 0}
+input::placeholder {color: #918877; font-weight: 600; opacity: 1}
+input[name=code] {text-transform: uppercase; letter-spacing: .2em}
+.btn {
+  min-height: 56px;
+  border-radius: 13px;
+  font-size: 18px;
+  font-weight: 900;
+  width: 100%;
+  padding: 10px 16px;
+  border: 2px solid var(--green);
+  text-align: center;
+}
+.btn svg {width: 22px; height: 22px; stroke-width: 2.3}
+.primary {background: var(--green); color: #fffdf6; box-shadow: 0 3px 0 #0a3223}
+.entry .primary {margin-top: 20px}
+.outline, .back {color: var(--green)}
+.or {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-weight: 750;
+  font-size: 16px;
+  color: var(--muted);
+  margin: 14px 0 12px;
+}
+.or::before, .or::after {content: ""; height: 1px; background: var(--rule); flex: 1}
+.back {min-height: 40px; margin-top: 12px}
+.error {font-size: 15px; color: #b82d1e; margin: 12px auto 0; font-weight: 750}
+.spin {animation: spin 1s linear infinite}
+@keyframes spin {to {transform: rotate(1turn)}}
+@media (hover:hover) {
+  .primary:enabled:hover {background: #246649}
+  .outline:enabled:hover, .rules-link:hover {background: #194e3b0f}
+  .back:hover {text-decoration: underline}
+}
+.btn:enabled:active {transform: translateY(2px); box-shadow: none}
+@media (min-width: 861px) and (max-height: 805px) {
+  :root {--cloth: 17px}
+  .home {max-width: min(990px, 129svh); gap: 7vw; padding-block: 66px 46px}
+  .rules-link {top: 49px; min-height: 38px}
+  .entry {padding-block: 29px 48px}
+  .entry .motif {width: 74px}
+  .entry h2 {margin-block: 6px 24px}
+}
+@media (max-width: 1020px) {
+  .home {width: 89%; gap: 6.5vw; grid-template-columns: 1fr 1fr}
+  .entry {padding-inline: 10%}
+}
+@media (max-width: 860px) {
+  :root {--cloth: 15px}
+  .home {display: flex; flex-direction: column; gap: 24px; width: min(86%, 416px); padding: 35px 0 42px}
+  .cover {width: min(90%, 340px)}
+  .wordmark {font-size: 21.5cqw}
+  .edition {font-size: 4cqw}
+  .family {width: 83%; margin: 1.8cqw auto 0}
+  .details {display: none}
+  .home-stack {width: 100%}
+  .entry {padding: 30px 10% 41px}
+  .entry .motif {display: none}
+  .entry h2 {font-size: 32px; margin: 0 0 18px}
+  .entry .primary {margin-top: 15px}
+  .or {margin: 10px 0 8px}
+  .rules-link {top: calc(2*var(--cloth) + 12px); right: 12px; padding: 0; width: 44px; border: none}
+  .rules-link svg {width: 25px; height: 25px}
+  .rules-link span {display: none}
+  .pip {width: 17px; height: 17px}
+  .first {top: 18px; left: 18px}
+  .last {right: 18px; bottom: 18px}
+  .btn, .input {min-height: 50px; height: auto; font-size: 17px}
+  .input {height: 50px}
+  .input input {font-size: 16px}
+  .paper, .stack::before, .stack::after {border-radius: 22px}
+  .paper::before {border-radius: 15px; inset: 6px}
+  .stack::before {transform: rotate(-4.5deg)}
+  .stack::after {transform: rotate(4deg)}
+}
+@media (max-width: 860px) and (max-height: 780px) {
+  :root {--cloth: 12px}
+  .home {padding: 25px 0 30px; gap: 17px}
+  .cover {width: min(90%, 38svh)}
+  .entry {padding-block: 24px 35px}
+  .entry h2 {font-size: 29px; margin-bottom: 12px}
+  .or {margin: 6px 0}
+}
+@media (max-width: 370px) {
+  .entry {padding-inline: 8.5%}
+  .entry h2 {font-size: 26px}
+}
+@media (max-width: 860px) and (max-height: 850px) {
+  .joining .family {width: 60%}
+}
+@media (max-width: 860px) and (max-height: 710px) {
+  .family {width: 64%}
+  .joining .family {width: 46%}
+  .home {padding: 22px 0 23px}
+  .entry {padding-block: 22px 30px}
+  .entry .back {margin-top: 6px}
+  .entry .primary, label + label {margin-top: 12px}
+}
+@media (max-width: 860px) and (max-height: 620px) {
+  .home {padding: 16px 0 21px}
+  .entry .input, .entry .btn {height: 46px; min-height: 46px}
+  .joining .family {display: none}
+  .family {width: 50%}
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {animation-duration: .001ms !important; transition: none !important}
+}

@@ -1,0 +1,73 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { BlobsServer } from '@netlify/blobs/server'
+import { setEnvironmentContext, getStore } from '@netlify/blobs'
+import roomFunction, { config, roomStore } from '../netlify/functions/room.mjs'
+import { TTL } from '../shared/game.js'
+
+test('la función de Netlify recupera la sala desde Blobs y controla el acceso', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'sobremesa-'))
+  const token = crypto.randomUUID()
+  const server = new BlobsServer({ directory, token })
+  const { port } = await server.start()
+  t.after(async () => {
+    await server.stop()
+    await rm(directory, { recursive: true, force: true })
+  })
+  const endpoint = 'http://localhost:' + port
+  setEnvironmentContext({
+    edgeURL: endpoint,
+    uncachedEdgeURL: endpoint,
+    apiURL: endpoint,
+    siteID: 'test-site',
+    token,
+  })
+
+  async function send(body, status = 200) {
+    const res = await roomFunction(
+      new Request('http://localhost' + config.path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+    )
+    const result = await res.json()
+    assert.equal(res.status, status, result.error)
+    return result
+  }
+  await send({ action: 'create', name: '   ' }, 400)
+  const first = await send({ action: 'create', name: 'Max' })
+  const { code } = first.room
+  await send({ action: 'sync', code, token: 'wrong' }, 403)
+  const second = await send({ action: 'join', code, name: 'Leo' })
+  const host = { code, token: first.token }
+  const guest = { code, token: second.token }
+  const { room } = await send({ ...host, action: 'start', step: 0 })
+  assert.equal(room.players.length, 2)
+  const drawn = await send({ ...host, action: 'draw', step: room.step })
+  assert.equal(drawn.room.card.length, 2)
+  const recovered = await send({ ...guest, action: 'sync' })
+  assert.deepEqual(recovered.room.card, drawn.room.card)
+  assert.equal(recovered.token, undefined)
+  assert.equal(recovered.room.me, second.room.me)
+  assert.equal(JSON.stringify(recovered).includes(first.token), false)
+  await send({ ...host, action: 'done', step: room.step }, 409)
+  await send({ ...host, action: 'leave' })
+  assert.equal((await send({ ...guest, action: 'sync' })).room.host, second.room.me)
+  const blobs = getStore({ name: 'sobremesa-rooms', consistency: 'strong' })
+  const store = roomStore(blobs)
+  const saved = await store.get(code)
+  assert.equal(await store.create(saved.data), false)
+  const newer = { ...saved.data, version: saved.data.version + 1 }
+  assert.equal(await store.save(newer, saved.etag), true)
+  assert.equal(await store.save(saved.data, saved.etag), false)
+  const stored = await blobs.get(code, { type: 'json' })
+  assert.equal(stored.version, newer.version)
+  stored.updatedAt = Date.now() - TTL
+  await blobs.setJSON(code, stored)
+  await send({ ...guest, action: 'sync' }, 404)
+  await send({ code, action: 'join', name: 'Paz' }, 404)
+})
