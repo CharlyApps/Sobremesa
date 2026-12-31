@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 export const tvMode = ['/tv', '/tv/'].includes(location.pathname)
+export const invitedGame =
+  new URLSearchParams(location.search).get('juego') === 'loteria' ? 'loteria' : 'sobremesa'
 export const invite = (new URLSearchParams(location.search).get('sala') || '')
   .toUpperCase()
   .replace(/[^A-Z]/g, '')
@@ -28,6 +30,7 @@ function remember(session) {
 }
 
 async function request(data) {
+  const sent = Date.now()
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 10000)
   let res, result
@@ -45,6 +48,12 @@ async function request(data) {
     clearTimeout(timer)
   }
   if (!res.ok) throw Object.assign(new Error(result.error), { status: res.status })
+  const lot = result.room?.lot
+  if (lot?.remaining != null) {
+    // Use the server's remaining interval even when the devices' clocks differ.
+    const now = Date.now()
+    lot.deadline = now + lot.remaining - Math.min((now - sent) / 2, 250)
+  }
   return result
 }
 
@@ -56,6 +65,7 @@ export function useRoom() {
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
   const activeSession = useRef(session)
+  const refresh = useRef(null)
   const exit = useCallback((message = '') => {
     activeSession.current = null
     remember(null)
@@ -90,17 +100,26 @@ export function useRoom() {
         syncing = false
       }
     }
+    refresh.current = sync
     sync()
     const timer = setInterval(sync, tvMode ? 1300 : 2100)
     document.addEventListener('visibilitychange', sync)
     window.addEventListener('online', sync)
     return () => {
       active = false
+      refresh.current = null
       clearInterval(timer)
       document.removeEventListener('visibilitychange', sync)
       window.removeEventListener('online', sync)
     }
   }, [session, exit])
+
+  const deadline = room?.lot?.deadline
+  useEffect(() => {
+    if (!deadline) return
+    const clock = setTimeout(() => refresh.current?.(), Math.max(100, deadline - Date.now() + 50))
+    return () => clearTimeout(clock)
+  }, [deadline])
 
   async function submit(input) {
     if (pending.current) return
@@ -108,7 +127,7 @@ export function useRoom() {
     setBusy(true)
     setError('')
     try {
-      const result = await request({ ...session, step: room?.step, ...input })
+      const result = await request({ ...session, step: room?.step, deal: room?.lot?.deal, ...input })
       if (result.left) return exit()
       if (result.token) {
         const credentials = { code: result.room.code, token: result.token }

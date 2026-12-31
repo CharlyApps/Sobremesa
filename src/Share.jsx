@@ -16,10 +16,10 @@ async function copy(text) {
   if (!copied) throw new Error()
 }
 
-export default function Share({ code }) {
+export default function Share({ code, game }) {
   const [qr, setQr] = useState('')
   const [notice, setNotice] = useState('')
-  const url = inviteUrl(code)
+  const url = inviteUrl(code, game)
   useEffect(() => {
     QRCode.toDataURL(url, { margin: 2, width: 360, color: { dark: '#133b2c', light: '#fffdF6' } })
       .then(setQr)

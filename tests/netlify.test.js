@@ -87,4 +87,28 @@ test('la función de Netlify recupera la sala desde Blobs y controla el acceso',
     await send({ action: 'leave', code: tv.code, token: owner.token })
     await send({ ...tv, action: 'sync' }, 404)
   })
+
+  await t.test(
+    'la pantalla de Lotería puede cantar y otra pantalla por código solo observa',
+    async () => {
+      const screen = await send({ action: 'create-tv', game: 'loteria' })
+      const { code } = screen.room
+      const tv = { code, token: screen.token }
+      const host = await send({ code, action: 'join', name: 'Ana' })
+      const player = await send({ code, action: 'join', name: 'Leo' })
+      const other = await send({ code, action: 'connect-tv' })
+      assert.notEqual(other.token, tv.token)
+      assert.equal(other.room.lot.controls, false)
+      const start = await send({ code, action: 'start', token: host.token, step: 0 })
+      const { step } = start.room
+      await send({ code, token: other.token, action: 'next', step }, 403)
+      const next = await send({ ...tv, action: 'next', step })
+      assert.equal(next.room.lot.called.length, 2)
+      assert.equal(next.room.lot.board, undefined)
+      const recovered = await send({ code, action: 'sync', token: player.token })
+      assert.equal(recovered.room.lot.board.length, 16)
+      assert.deepEqual(recovered.room.lot.called, next.room.lot.called)
+      assert.notDeepEqual(recovered.room.lot.board, start.room.lot.board)
+    },
+  )
 })

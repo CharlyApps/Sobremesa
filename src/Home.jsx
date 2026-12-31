@@ -11,9 +11,12 @@ import {
   UserRound,
 } from 'lucide-react'
 import { Corners, Cover, Motif } from './Art.jsx'
+import GamePicker, { LotteryCover } from './GamePicker.jsx'
+import { invitedGame } from './useRoom.js'
 
 export default function Home({ invite, error, clearError, enter, loading, showRules }) {
   const [join, setJoin] = useState(!!invite)
+  const [game, setGame] = useState(invite ? invitedGame : null)
   const [code, setCode] = useState(invite)
   const [name, setName] = useState('')
   const [validation, setValidation] = useState('')
@@ -26,6 +29,7 @@ export default function Home({ invite, error, clearError, enter, loading, showRu
   function switchMode() {
     resetError()
     if (join) {
+      if (invite) setGame(null)
       window.history.replaceState(null, '', location.pathname)
       setCode('')
     }
@@ -43,28 +47,57 @@ export default function Home({ invite, error, clearError, enter, loading, showRu
       form.elements.code.focus()
     } else {
       resetError()
-      enter(name.trim(), join ? code : '')
+      enter(name.trim(), join ? code : '', game)
     }
+  }
+
+  if (!game && !join) {
+    return (
+      <main className="picker-home">
+        <a className="rules-link tv-link" href="/tv" aria-label="Modo TV">
+          <Tv size={20} />
+          <span>Modo TV</span>
+        </a>
+        <GamePicker choose={setGame} />
+        <button className="btn outline join-link" onClick={switchMode}>
+          <Ticket /> Unirme con código
+        </button>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+      </main>
+    )
   }
 
   return (
     <main className={join ? 'home joining' : 'home'}>
       {!join && (
-        <a className="rules-link tv-link" href="/tv" aria-label="Modo TV">
-          <Tv size={20} />
-          <span>Modo TV</span>
-        </a>
+        <button
+          className="back picker-back"
+          aria-label="Juegos"
+          disabled={loading}
+          onClick={() => {
+            resetError()
+            setGame(null)
+          }}
+        >
+          <ArrowLeft size={20} /> <span>Juegos</span>
+        </button>
       )}
-      <button className="rules-link" onClick={showRules} aria-label="Cómo jugar">
-        <CircleHelp size={20} />
-        <span>Cómo jugar</span>
-      </button>
-      <Cover />
+      {game && (
+        <button className="rules-link" onClick={() => showRules(game)} aria-label="Cómo jugar">
+          <CircleHelp size={20} />
+          <span>Cómo jugar</span>
+        </button>
+      )}
+      {game === 'loteria' ? <LotteryCover /> : <Cover />}
       <div className="stack home-stack">
         <section className="paper entry">
           <Corners />
           <Motif />
-          <h2>{join ? 'Unirme a la sala' : '¡A la mesa!'}</h2>
+          <h2>{join ? 'Unirme a la sala' : game === 'loteria' ? '¡A jugar!' : '¡A la mesa!'}</h2>
           <form onSubmit={submit} noValidate>
             <fieldset disabled={loading}>
               <label>

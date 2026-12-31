@@ -21,9 +21,9 @@ export async function handle(request, store) {
     for (let attempt = 0; attempt < 10; attempt++) {
       const now = Date.now()
       if (creating) {
-        const room = createRoom(input.name, now, action === 'create-tv')
+        const room = createRoom(input.name, now, action === 'create-tv', input.game)
         if (!await store.create(room)) continue
-        const token = room.screenToken ?? room.players[0].token
+        const token = room.controlToken ?? room.players[0].token
         return reply({ token, room: snapshot(room, token, now) })
       }
 

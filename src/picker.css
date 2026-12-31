@@ -1,0 +1,133 @@
+.figure {
+  display: block;
+  width: 100%;
+  background-size: 300% 300%;
+  background-repeat: no-repeat;
+  mix-blend-mode: multiply;
+}
+.figure::before {content: ''; display: block; padding-top: 100%}
+.fan {display: block; width: 100%; position: relative; height: 13.5em; font-size: inherit}
+.fan-card {
+  background: #fffbed;
+  border: .116em solid #24393a;
+  border-radius: .38em;
+  width: 8.8em;
+  height: 12.25em;
+  box-shadow: .06em .23em 0 #2822162a, .08em .4em .5em #2a1e1421;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  padding: 1.45em .6em .35em;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  color: #1d3740;
+  transform: translateX(-50%) rotate(-2deg);
+}
+.fan-card::before {
+  position: absolute;
+  content: "";
+  left: 4%; top: 3%; right: 4%; bottom: 18%;
+  background: #a6e3e5;
+  border: .07em solid currentColor;
+}
+.fan-card:first-child {transform: translate(-111%,8%) rotate(-19deg)}
+.fan-card:first-child::before {background: #ffb5a0}
+.fan-card:nth-child(2) {transform: translate(11%,8%) rotate(17deg)}
+.fan-card:nth-child(2)::before {background: #ffe7a0}
+.fan-card b {position:absolute; left: .72em; top: .48em; font: 850 1em var(--serif)}
+.fan-card .figure {position: relative; margin-top: .45em}
+.fan-card > span:last-child {font: 400 1.08em/1.4 Anton, sans-serif; margin-top:auto; text-transform: uppercase}
+.lottery-cover .fan {font-size: min(4.1cqw, 22px); margin: 9% auto 5%}
+.tv-page .lottery-cover .fan {font-size: 1.44rem}
+.tv-page .populated .lottery-cover .fan {display: none}
+.lottery-cover .wordmark {color: var(--green); font-size: 24cqw}
+.picker-home, .picker-wrap {
+  margin: auto;
+  text-align: center;
+  display: flex;
+  align-items:center;
+  flex-direction: column;
+}
+.picker-home {padding: 62px 0 30px; width: 100%}
+.picker {font-size: min(1.69vw, 2.1vh, 20px); color: var(--green)}
+.picker h1 {
+  font: 800 3em/1.12 var(--serif); letter-spacing: -.05em;
+  display:flex; align-items:center; justify-content:center;
+  margin: 0 auto .75em;
+}
+.picker h1 i {display: block; width: .65em; height: .09em; margin: 0 .42em; background: var(--gold); border-radius: 50%}
+.picker h1 i::before, .picker h1 i::after {
+  display:block; content:""; height:100%; width:80%;
+  transform: translateY(-.25em) rotate(25deg); margin-left:auto; border-radius:50%; background:inherit
+}
+.picker h1 i::after {transform:translateY(.16em) rotate(-25deg)}
+.picker h1 i:last-child {transform:scaleX(-1)}
+.choices {display:flex; align-items:center; justify-content:center; gap:2.5em}
+.choice {
+  --accent: #c23323;
+  background: #fffaf0;
+  color: var(--accent);
+  position:relative; display:flex; flex-direction:column;
+  gap:0;
+  width: 24em; height: 26em;
+  border-radius: 1.3em; border: .15em solid var(--accent);
+  box-shadow: 0 .32em var(--accent), 0 .75em 1.2em -.65em #56351355;
+  padding: 1.65em 1.6em 1.25em;
+  font-size: inherit;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.choice::after {
+  content:''; position:absolute; pointer-events:none;
+  top:.42em; bottom:.42em; left:.42em; right:.42em;
+  border-radius:.82em; border: 1px solid currentColor; opacity:.6
+}
+.choice > svg {position:absolute; top:1.13em; left:1.13em; width:1.12em; height:1.12em}
+.choice.bingo {--accent:#124a3c; background:#ffce55}
+.poster-title {font:400 3.75em/1.12 Anton,Impact,sans-serif; text-transform:uppercase; letter-spacing:-.015em}
+.poster-art {flex:1; width:100%; display:flex; align-items:center; justify-content:center; min-height:0}
+.poster-art .family {width: 86%; height:14.1em; margin:0; display:block}
+.poster-art .fan {font-size:.91em; margin-top: .12em}
+.poster-foot {
+  width: 100%;display:flex;align-items:center;justify-content:space-between;
+  padding-top:.76em; border-top:1px solid currentColor; font-weight:900;
+  font-size:1.08em; line-height: 1.18;
+}
+.poster-foot svg {
+  width:2em; height:2em; border-radius: 50%;
+  padding:.32em; color:var(--paper); background:var(--accent);
+}
+.choice:focus-visible, .tv-page .choice:focus {transform:translateY(-.32em); outline:.19em solid var(--green); outline-offset:.44em}
+.tv-page .conversation:focus {outline-color:var(--red)}
+@media (hover:hover) {
+  .choice:hover {transform: translateY(-.32em) rotate(-1.5deg)}
+  .choice.bingo:hover {transform: translateY(-.32em) rotate(1.5deg)}
+}
+.choice:active {transform:translateY(.2em)}
+.picker-home .join-link {width:auto; padding:0 1.45em; margin-top:1.95em; border-radius:2em; font-size:17px; min-height:48px}
+.picker-home .rules-link {left:auto;right:4%}
+.tv-page .picker {font-size:1.38rem}
+.tv-page .picker-wrap {padding-bottom: 2rem}
+.picker-back {position:absolute; top:calc(2 * var(--cloth) + 18px); left:4%; margin:0}
+@media (max-width: 860px) {
+  .picker-home .rules-link {right: 4%; width: auto; padding:0 6px}
+  .picker-home .rules-link span {display:inline}
+  .picker-back {top:calc(2 * var(--cloth) + 10px); left:12px}
+  .picker-back span {display:none}
+  .lottery-cover .fan {font-size: min(3.5cqw, 1.5vh)}
+}
+@media (max-width: 650px), (orientation: portrait) {
+  .picker-home {padding: 64px 0 26px}
+  .picker-home .picker {font-size: min(3.28vw, 1.73vh, 18px)}
+  .picker h1 {font-size: 2.46em; margin-bottom: .9em}
+  .choices {flex-direction: column; gap: 1.6em}
+  .choice {width: 26.7em; height: 19.3em; padding:1.24em 1.7em 1.08em}
+  .poster-title {font-size: 2.98em}
+  .poster-art .family {height:9.8em; width:12.2em}
+  .poster-art .fan {font-size:.63em}
+  .poster-foot {padding-top:.5em; font-size:1.23em}
+  .picker-home .join-link {margin-top: 1.6em; font-size:16px}
+}
+@media (max-width: 650px) and (orientation:landscape) {
+  .tv-page .choices {flex-direction: row}
+}

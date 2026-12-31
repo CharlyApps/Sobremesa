@@ -15,6 +15,8 @@ import { deck } from '../shared/deck.js'
 import { Corners, Motif } from './Art.jsx'
 import Share from './Share.jsx'
 import Dialog from './Dialog.jsx'
+import { Board, Speed, Winner } from './Loteria.jsx'
+import { usePreloadFigures } from './GamePicker.jsx'
 
 function Players({ room, remove }) {
   return (
@@ -25,7 +27,7 @@ function Players({ room, remove }) {
       <ul>
         {room.players.map(({ id, name, away }, i) => {
           const current = room.order[room.turn] === id
-          const later = room.phase === 'playing' && !room.order.includes(id)
+          const later = !room.lot && room.phase === 'playing' && !room.order.includes(id)
           return (
             <li key={id} className={current ? 'current' : ''}>
               <span className={'avatar color-' + (i % 4)}>{Array.from(name)[0].toUpperCase()}</span>
@@ -144,6 +146,7 @@ function Table({ room, act, busy, remove }) {
 }
 
 export default function Room({ room, act, busy, showRules, error, offline }) {
+  usePreloadFigures(room.game)
   const [modal, setModal] = useState(null)
   const close = () => setModal(null)
   useEffect(() => setModal(null), [room.phase])
@@ -173,7 +176,7 @@ export default function Room({ room, act, busy, showRules, error, offline }) {
       id,
     )
   }
-  const share = <Share code={room.code} />
+  const share = <Share code={room.code} game={room.game} />
   const players = <Players room={room} remove={remove} />
   const endButton = playing && host && (
     <button
@@ -192,9 +195,9 @@ export default function Room({ room, act, busy, showRules, error, offline }) {
     </button>
   )
   return (
-    <main className="room">
+    <main className={'room' + (room.lot ? ' lot-room' : '')}>
       <header className="bar">
-        <h1 className="wordmark">Sobremesa</h1>
+        <h1 className="wordmark">{room.lot ? 'Lotería' : 'Sobremesa'}</h1>
         <nav>
           {playing && (
             <button onClick={() => setModal({ title: 'Invita a la mesa', view: 'invite' })}>
@@ -218,7 +221,7 @@ export default function Room({ room, act, busy, showRules, error, offline }) {
       )}
       {playing ? (
         <div className="playing">
-          <Table {...{ room, act, busy, remove }} />
+          {room.lot ? <Board {...{ room, act, busy }} /> : <Table {...{ room, act, busy, remove }} />}
           <aside className="paper">
             {players}
             {endButton}
@@ -233,11 +236,16 @@ export default function Room({ room, act, busy, showRules, error, offline }) {
         </div>
       ) : (
         <section className="lobby">
-          <h2>{ended ? '¡Gracias por jugar!' : 'Sala de espera'}</h2>
+          {room.lot?.winner ? (
+            <Winner winner={room.lot.winner} me={room.me} />
+          ) : (
+            <h2>{ended ? '¡Gracias por jugar!' : 'Sala de espera'}</h2>
+          )}
           <div className="paper lobby-paper">
             <div className="invite">{share}</div>
             <div className="group">
               {players}
+              {room.lot && <Speed lot={room.lot} act={act} busy={busy} />}
               {host ? (
                 <>
                   {!canStart && <p role="status">Invita al menos a una persona para empezar.</p>}
@@ -248,6 +256,21 @@ export default function Room({ room, act, busy, showRules, error, offline }) {
                   >
                     <Play size={20} fill="currentColor" />
                     {ended ? 'Volver a jugar' : 'Empezar partida'}
+                  </button>
+                  <button
+                    className="back change-game"
+                    disabled={busy}
+                    onClick={() =>
+                      confirm(
+                        '¿Cambiar de juego?',
+                        'La sala y los jugadores se conservan.',
+                        room.lot ? 'Jugar Sobremesa' : 'Jugar Lotería',
+                        'select',
+                        room.lot ? 'sobremesa' : 'loteria',
+                      )
+                    }
+                  >
+                    Cambiar a {room.lot ? 'Sobremesa' : 'Lotería'}
                   </button>
                 </>
               ) : (

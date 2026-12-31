@@ -1,8 +1,8 @@
 # Sobremesa · Edición Familia
 
-Juego de conversación en español para 2 a 25 personas. Cada quien usa su celular. El anfitrión crea una sala e invita con el QR, el enlace o el código de cuatro letras.
+Dos juegos en español para 2 a 25 personas. Elige **Sobremesa** o **Lotería** en el celular o en la TV. Cada quien entra desde su celular con el QR, el enlace o el código de cuatro letras. En la sala de espera o al terminar, el anfitrión puede cambiar de juego sin perder la sala.
 
-## Cómo jugar
+## Sobremesa
 
 1. El anfitrión inicia la partida. Los turnos siguen el orden de llegada.
 2. Cada persona saca una tarjeta y puede cambiarla cuantas veces quiera. La pregunta se ve en todos los celulares.
@@ -11,11 +11,20 @@ Juego de conversación en español para 2 a 25 personas. Cada quien usa su celul
 
 Se mezclan los cuatro temas de las 100 tarjetas. Tanto las tarjetas respondidas como las descartadas quedan fuera hasta agotar el mazo. La sala conserva el mazo al volver a jugar. No hay puntos ni límite de rondas.
 
+## Lotería mexicana
+
+1. El anfitrión elige el ritmo y empieza desde el celular. Por defecto sale una carta cada 5 segundos. También se puede elegir 3, 8 o 12 segundos o pasar las cartas manualmente.
+2. Cada persona recibe una tabla privada de 4 × 4. Las 54 cartas salen al azar sin repetirse. Toca cada figura cantada para ponerle un frijolito. Si llegas tarde, puedes marcar las figuras que ya salieron.
+3. El anfitrión y la TV que creó la sala pueden adelantar una carta, cambiar el ritmo, pausar o reanudar. Otra pantalla conectada por código solo muestra y canta las cartas. La voz se puede silenciar en cada TV. Después de recargar la página puede hacer falta pulsar **Activar voz**.
+4. Al completar las 16 casillas pulsa **¡Lotería!**. La primera tabla completa validada por el servidor gana. Al agotarse el mazo aún se pueden marcar figuras y reclamar la victoria. La revancha reparte tablas nuevas.
+
+El servidor mantiene el reloj en la sala y avanza una vez por plazo al sincronizar los dispositivos. Si se pierde la conexión, al volver se revela una sola carta. La lógica está en `shared/loteria.js`, los nombres en `shared/figures.js` y las ilustraciones originales y la voz sintética generada con Sound en `src/assets/loteria/`.
+
 ## Modo TV en el navegador
 
-Abre `/tv` o selecciona **Modo TV** en la portada. La pantalla genera una sala y muestra un QR que abre el formulario de los jugadores en sus celulares. El primer participante organiza la partida y puede iniciarla cuando haya dos personas. La TV muestra las preguntas, el turno y la ronda sin ocupar un lugar.
+Abre `/tv` o selecciona **Modo TV** en la portada y elige un juego. La pantalla genera una sala y muestra un QR que abre el formulario en los celulares. El primer participante organiza la partida y puede iniciarla cuando haya dos personas. La TV no ocupa un lugar.
 
-Si la partida ya empezó, usa **Cambiar sala** e introduce el código de cuatro letras. Durante el juego, selecciona el código de la esquina superior para mostrar el QR de nuevo. Puedes moverte entre los controles con las flechas y elegir con Enter. Si el navegador admite pantalla completa, aparece un botón para activarla.
+Si la sala ya existe, usa **Tengo un código** o **Cambiar sala** e introduce las cuatro letras. Durante el juego, selecciona el código de la esquina superior para mostrar el QR de nuevo. Puedes moverte entre los controles con las flechas y elegir con Enter. Si el navegador admite pantalla completa, aparece un botón para activarla.
 
 En desarrollo, abre la dirección de red de Vite con `/tv` al final y mantén la Mac y los celulares en el mismo wifi. La partida local y la de Netlify tienen salas independientes.
 
@@ -44,6 +53,6 @@ El sitio está configurado en `netlify.toml`. Para desplegar, conecta la raíz d
 
 Netlify Blobs guarda el estado en `sobremesa-rooms`. La función valida las acciones y utiliza lecturas de consistencia fuerte y escrituras condicionales para evitar que dos cambios simultáneos se sobrescriban. El código de partida está en `shared/game.js` y las preguntas en `shared/deck.js`.
 
-Los nombres, las sesiones, los turnos y las referencias de tarjetas forman parte del estado de la sala. Las respuestas son orales y no se almacenan. Las salas caducan tras 24 horas sin actividad. Sus datos en Blobs pueden permanecer hasta que se reutilice el código.
+Los nombres, las sesiones, los turnos, las referencias de tarjetas y las tablas y marcas de Lotería forman parte del estado de la sala. Las respuestas son orales y no se almacenan. Las salas caducan tras 24 horas sin actividad. Sus datos en Blobs pueden permanecer hasta que se reutilice el código.
 
 La sesión de cada jugador se conserva en la pestaña al recargar. Si el anfitrión elige salir, otra persona pasa a organizar. Si se desconecta sin salir, después de 90 segundos sin actividad otro dispositivo activo puede tomar el control. Desde la lista de personas se puede retirar a quien ya se fue. Si queda una sola persona durante la partida, la sala vuelve a la espera.

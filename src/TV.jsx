@@ -7,6 +7,8 @@ import {
   Minimize,
   Plus,
   QrCode,
+  Volume2,
+  VolumeX,
   Tv,
   WifiOff,
 } from 'lucide-react'
@@ -16,11 +18,14 @@ import { Corners, Cover, Motif } from './Art.jsx'
 import Dialog from './Dialog.jsx'
 import { inviteUrl } from './invite.js'
 import { invite, useRoom } from './useRoom.js'
+import GamePicker, { LotteryCover, usePreloadFigures } from './GamePicker.jsx'
+import { LotteryTV, Winner } from './Loteria.jsx'
+import useCaller from './useCaller.js'
 import './tv.css'
 
-function Ticket({ code }) {
+function Ticket({ code, game }) {
   const [qr, setQr] = useState(null)
-  const url = inviteUrl(code)
+  const url = inviteUrl(code, game)
   useEffect(() => {
     let live = true
     QRCode.toDataURL(url, { width: 768, margin: 4, color: { dark: '#113e2e', light: '#fffdf6' } })
@@ -63,11 +68,17 @@ function Lobby({ room }) {
   return (
     <section className={'tv-lobby' + (hasPlayers ? ' populated' : '')}>
       <div className="tv-poster">
-        <Cover />
+        {room.lot?.winner ? (
+          <Winner winner={room.lot.winner} />
+        ) : room.lot ? (
+          <LotteryCover />
+        ) : (
+          <Cover />
+        )}
         {hasPlayers ? (
           <div className="tv-people" aria-live="polite">
             <h2>
-              {ended ? (
+              {ended && !room.lot?.winner ? (
                 '¡Gracias por jugar!'
               ) : (
                 <>
@@ -103,7 +114,7 @@ function Lobby({ room }) {
           </p>
         )}
       </div>
-      <Ticket code={room.code} key={room.code} />
+      <Ticket code={room.code} game={room.game} key={room.code} />
     </section>
   )
 }
@@ -206,7 +217,9 @@ function ChangeRoom({ connect, create, error, busy, clearError }) {
 }
 
 export default function TV() {
-  const { session, room, offline, busy, error, submit, clearError } = useRoom()
+  const { session, room, offline, busy, error, submit, clearError, exit } = useRoom()
+  const caller = useCaller(room)
+  usePreloadFigures(room?.game)
   const [panel, setPanel] = useState(null)
   const [full, setFull] = useState(!!document.fullscreenElement)
   const [fullError, setFullError] = useState(false)
@@ -217,12 +230,20 @@ export default function TV() {
     setPanel(null)
     if (room) clearError()
   }
-  async function display(code) {
-    const ok = await submit(code ? { action: 'connect-tv', code } : { action: 'create-tv' })
+  async function display(code, game) {
+    if (game || code) caller.enable()
+    const ok = await submit(code ? { action: 'connect-tv', code } : { action: 'create-tv', game })
     if (ok) close()
   }
+  function chooseAgain() {
+    close()
+    exit()
+  }
+  function act(action, target) {
+    submit({ action, target })
+  }
   useEffect(() => {
-    if (booted.current || session) return
+    if (booted.current || session || !invite) return
     booted.current = true
     display(invite)
   }, [])
@@ -248,7 +269,8 @@ export default function TV() {
       event.preventDefault()
       const direction = key === 'ArrowRight' || key === 'ArrowDown' ? 1 : -1
       const index = controls.indexOf(document.activeElement)
-      controls[index < 0 ? 0 : (index + direction + controls.length) % controls.length].focus()
+      const first = scope.querySelector('.choice:enabled, .call-controls button:enabled') || controls[0]
+      ;(index < 0 ? first : controls[(index + direction + controls.length) % controls.length]).focus()
     }
     function onFull() {
       setFull(!!document.fullscreenElement)
@@ -274,9 +296,15 @@ export default function TV() {
     <main className={'tv-page' + (playing ? ' in-play' : '')}>
       <header className="tv-bar">
         <div className="tv-word">
-          <Tv /> Modo TV
+          <Tv /> {playing && room.lot ? 'Lotería' : 'Modo TV'}
         </div>
         <nav aria-label="Opciones de la pantalla">
+          {room?.lot && (
+            <button onClick={caller.toggle} aria-pressed={caller.enabled}>
+              {caller.enabled ? <Volume2 /> : <VolumeX />}
+              {caller.failed ? 'Reintentar voz' : caller.enabled ? 'Silenciar' : 'Activar voz'}
+            </button>
+          )}
           {playing && (
             <button onClick={() => setPanel('qr')}>
               <QrCode />
@@ -285,7 +313,7 @@ export default function TV() {
           )}
           <button onClick={() => setPanel('change')}>
             <ArrowRightLeft />
-            Cambiar sala
+            {room ? 'Cambiar sala' : 'Tengo un código'}
           </button>
           {document.fullscreenEnabled && (
             <button
@@ -299,10 +327,18 @@ export default function TV() {
       </header>
       {room ? (
         playing ? (
-          <Playing room={room} />
+          room.lot ? (
+            <LotteryTV {...{ room, act }} />
+          ) : (
+            <Playing room={room} />
+          )
         ) : (
           <Lobby room={room} />
         )
+      ) : !session && !busy && !error ? (
+        <div className="picker-wrap">
+          <GamePicker choose={(game) => display(null, game)} busy={busy} />
+        </div>
       ) : (
         <section className="tv-recover">
           <Motif />
@@ -315,8 +351,8 @@ export default function TV() {
           </h2>
           {error && !panel && <p>{error}</p>}
           {((!busy && !session) || offline) && (
-            <button className="btn primary" disabled={busy} onClick={() => display()}>
-              Crear nueva sala
+            <button className="btn primary" disabled={busy} onClick={chooseAgain}>
+              Elegir juego
             </button>
           )}
         </section>
@@ -327,6 +363,11 @@ export default function TV() {
           Sin conexión. Intentando volver a la sala…
         </div>
       )}
+      {room && error && !panel && !offline && (
+        <button className="tv-alert" role="alert" onClick={clearError}>
+          {error} ×
+        </button>
+      )}
       {fullError && (
         <div className="tv-alert" role="status">
           Activa la pantalla completa en el menú del navegador.
@@ -334,12 +375,12 @@ export default function TV() {
       )}
       {panel === 'change' && (
         <Dialog title="Cambiar sala" close={close}>
-          <ChangeRoom connect={display} create={() => display()} {...{ busy, error, clearError }} />
+          <ChangeRoom connect={display} create={chooseAgain} {...{ busy, error, clearError }} />
         </Dialog>
       )}
       {panel === 'qr' && room && (
         <Dialog title="Invitar a la sala" close={close}>
-          <Ticket code={room.code} />
+          <Ticket code={room.code} game={room.game} />
         </Dialog>
       )}
     </main>

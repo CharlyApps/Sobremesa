@@ -11,7 +11,7 @@ export default function App() {
   const { room, session, exit, error, offline, busy, submit, clearError } = useRoom()
   const [rules, setRules] = useState(false)
   const close = () => setRules(false)
-  const showRules = () => setRules(true)
+  const showRules = () => setRules(room?.game || 'sobremesa')
   function act(action, target) {
     submit({ action, target })
   }
@@ -38,31 +38,54 @@ export default function App() {
           error={error}
           clearError={clearError}
           loading={busy}
-          enter={(name, code) => submit({ name, code, action: code ? 'join' : 'create' })}
-          showRules={showRules}
+          enter={(name, code, game) => submit({ name, code, game, action: code ? 'join' : 'create' })}
+          showRules={setRules}
         />
       )}
       {rules && (
         <Dialog title="Cómo jugar" close={close}>
-          <Motif />
-          <ol className="rules-list">
-            <li>
-              <b>Reúne a la mesa.</b> Crea una sala. Los demás entran con el código, el enlace o el QR
-              desde su celular.
-            </li>
-            <li>
-              <b>Saca una tarjeta.</b> Cuando te toque, lee la pregunta en voz alta. Puedes cambiarla las
-              veces que quieras.
-            </li>
-            <li>
-              <b>Responde una vez por ronda.</b> Cuando termines, toca «Ya respondí» para darle el turno a
-              la siguiente persona.
-            </li>
-            <li>
-              <b>Jueguen a su ritmo.</b> Hay 100 preguntas mezcladas, sin puntos ni límite de rondas.
-              Quien organiza puede terminar la partida cuando quieran.
-            </li>
-          </ol>
+          {rules === 'loteria' ? (
+            <ol className="rules-list">
+              <li>
+                <b>Prepara tu tabla.</b> Tienes 16 figuras diferentes. Cada quien recibe una tabla al
+                azar.
+              </li>
+              <li>
+                <b>Escucha las cartas.</b> Se cantan una a una, sin repetir. El anfitrión o la TV que
+                creó la sala pueden pausar o ajustar el ritmo.
+              </li>
+              <li>
+                <b>Pon tus frijolitos.</b> Toca las figuras que hayan salido. Puedes marcar también las
+                anteriores.
+              </li>
+              <li>
+                <b>¡Lotería!</b> Llena las 16 casillas y toca el botón. Gana quien cante lotería primero
+                con la tabla completa.
+              </li>
+            </ol>
+          ) : (
+            <>
+              <Motif />
+              <ol className="rules-list">
+                <li>
+                  <b>Reúne a la mesa.</b> Crea una sala. Los demás entran con el código, el enlace o el
+                  QR desde su celular.
+                </li>
+                <li>
+                  <b>Saca una tarjeta.</b> Cuando te toque, lee la pregunta en voz alta. Puedes cambiarla
+                  las veces que quieras.
+                </li>
+                <li>
+                  <b>Responde una vez por ronda.</b> Cuando termines, toca «Ya respondí» para darle el
+                  turno a la siguiente persona.
+                </li>
+                <li>
+                  <b>Jueguen a su ritmo.</b> Hay 100 preguntas mezcladas, sin puntos ni límite de rondas.
+                  Quien organiza puede terminar la partida cuando quieran.
+                </li>
+              </ol>
+            </>
+          )}
           <button className="btn primary" onClick={close}>
             Entendido
           </button>
