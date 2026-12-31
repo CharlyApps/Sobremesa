@@ -313,3 +313,17 @@ input[name=code] {text-transform: uppercase; letter-spacing: .2em}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {animation-duration: .001ms !important; transition: none !important}
 }
+
+.tv-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  left: max(4%, calc((100vw - 1360px)/2));
+  right: auto;
+  font-weight: 850;
+  text-decoration: none;
+}
+.tv-link:focus-visible {outline: 3px solid var(--gold); outline-offset: 4px}
+@media (max-width: 860px) {
+  .tv-link {left: 12px}
+}

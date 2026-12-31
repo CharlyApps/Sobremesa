@@ -1,0 +1,286 @@
+/* Keep the four edges clear for a TV's browser controls and overscan.
+   100rem × 56.25rem is the design area on a 16:9 screen. */
+.tv-mode {
+  font-size: 1vw;
+  --cloth: 1.14rem;
+}
+@media (min-aspect-ratio: 16/9) {
+  .tv-mode { font-size: 1.77778vh }
+}
+.tv-mode #root {min-height: 100vh}
+.tv-mode body::after {position:absolute; opacity:.045}
+.tv-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  color: var(--green);
+  position: relative;
+  text-align: center;
+}
+.tv-bar, .tv-word, .tv-bar nav, .tv-wait, .tv-next, .tv-turn span, .tv-alert, .tv-label {
+  display: flex;
+  align-items: center;
+}
+.tv-bar {
+  justify-content: space-between;
+  padding: 1.35rem 4rem 0;
+  font-size: 1.27rem;
+  font-weight: 900;
+}
+.tv-word {gap: .65rem}
+.tv-word svg {width: 1.9rem; height: 1.9rem}
+.tv-page nav {gap: .8rem}
+.tv-bar button {
+  border: max(1px,.1rem) solid #194e3b99;
+  font-size: 1.17rem;
+  height: 3.15rem;
+  border-radius: 3rem;
+  padding: 0 1.15rem;
+  gap: .6rem;
+}
+.tv-bar button svg {width: 1.43rem; height: 1.43rem}
+.tv-bar button[aria-label] {width: 3.15rem; padding: 0}
+.tv-bar button:hover, .tv-bar button:focus {color: var(--paper); background: var(--green)}
+.tv-page button:focus, .tv-page input:focus {outline: .22rem solid var(--gold); outline-offset: .23rem}
+.tv-lobby {
+  width: 76rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: auto;
+  padding: 1.4rem 0 3.15rem;
+}
+.tv-poster {width: 36rem}
+.tv-poster .edition {font-size: 1.27rem; gap: 1.1rem}
+.tv-poster .edition svg {width: 2.25rem}
+.tv-poster .wordmark {font-size: 7.45rem; margin-top: .58rem}
+.tv-poster .family {display:block; width: 31rem; height: 24.98rem; margin: .65rem auto 0}
+.tv-poster .details {display: none}
+.tv-wait {
+  justify-content: center;
+  font-weight: 850;
+  font-size: 1.53rem;
+  gap: .88rem;
+  margin: 1.45rem 0 0;
+}
+.tv-wait i {
+  width: .75rem;
+  height: .75rem;
+  background: #2a875a;
+  box-shadow: 0 0 0 .35rem #2a875a28;
+  border-radius: 50%;
+  animation: waitingPulse 2.4s ease-out infinite;
+}
+@keyframes waitingPulse {50% {box-shadow: 0 0 0 .54rem #2a875a0e}}
+.tv-stack {width: 32rem; margin-right: 1.2rem}
+.tv-page .stack::before,.tv-page .stack::after {top: 1%;right: 0;bottom: 1%;left: 0}
+.tv-page .paper, .tv-page .stack::before, .tv-page .stack::after {
+  border-radius: 1.9rem;
+  border-width: max(.15rem, 1px);
+}
+.tv-page .paper::before {top: .55rem; left: .55rem; right: .55rem; bottom: .55rem; border-radius: 1.38rem}
+.tv-page .pip {width: 1.57rem; height: 1.57rem}
+.tv-page .first {left: 1.55rem; top: 1.55rem}
+.tv-page .last {right: 1.55rem; bottom: 1.55rem}
+.tv-ticket {
+  padding: 2.75rem 2.2rem 2.35rem;
+  width: 100%;
+}
+.tv-page .tv-ticket h2 {font-size: 2.67rem; margin: 0; max-width:none}
+.tv-ticket p {font-size: 1.43rem; font-weight: 700; margin-top: .45rem; color: var(--ink)}
+.tv-qr {
+  width: 22.8rem;
+  height: 22.8rem;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+}
+.tv-qr img {display:block; width:100%; height:100%; image-rendering: pixelated}
+.tv-qr span {overflow-wrap: anywhere; font-size: 1.55rem}
+.tv-label {
+  font-size: 1.09rem;
+  font-weight: 950;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: .17em;
+  gap: 1rem;
+  margin: -.34rem .8rem .32rem;
+}
+.tv-label::before,.tv-label::after {content:""; flex:1; border-top:.12rem solid #d8cdb9}
+.tv-code {
+  font: 400 4.6rem/1.15 Anton, sans-serif;
+  display: block;
+  color: var(--red);
+  letter-spacing: .14em;
+  padding-left: .14em;
+}
+.populated .family {display:none}
+.populated .cover {margin: 0 auto 2.6rem}
+.populated .wordmark {font-size: 6.1rem}
+.tv-people h2 {font-size: 2.55rem; display: flex; justify-content: center; align-items: center; gap: .85rem}
+.tv-people h2 span {
+  background: var(--green);
+  border-radius: 50%;
+  font: 900 1.45rem/2.6rem Nunito,sans-serif;
+  color: var(--paper);
+  width: 2.6rem;
+}
+.tv-people ul {
+  margin: 1.4rem auto;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .85rem;
+}
+.tv-people li {
+  display:flex;
+  align-items:center;
+  border: .1rem solid #d8cdb9;
+  background: var(--paper);
+  padding: .55rem .9rem .55rem .6rem;
+  border-radius: 4rem;
+  gap: .65rem;
+  font-size: 1.48rem;
+  font-weight: 850;
+  min-width: 0;
+  animation: arrive .35s ease-out;
+}
+.tv-people li:only-child {grid-column: 1 / -1; justify-self:center; max-width:100%; padding-right:1.4rem}
+.tv-people li span {white-space:nowrap; text-overflow:ellipsis; overflow:hidden}
+.tv-people .absent {opacity:.6}
+.tv-people .crown {width:1.65rem;height:1.65rem}
+.seat {flex:none; font:800 1.55rem/2.8rem var(--serif);width:2.8rem;border-radius:50%;color: var(--ink)}
+.seat-0 {background:#ffda80}
+.seat-1 {background:#fac1a9}
+.seat-2 {background:#b8dec6}
+.seat-3 {background:#efbacc}
+.tv-people p {font-size:1.35rem; text-wrap: balance; overflow-wrap:anywhere}
+.tv-hint {margin:1.75rem auto 0; max-width:30rem}
+@keyframes arrive {from{opacity:.15; transform:translateY(.8rem)}}
+.tv-play {margin:auto; padding-bottom:1.6rem; width:100%}
+.tv-turn {margin-top:-2.95rem; pointer-events:none}
+.tv-turn span {
+  justify-content:center;
+  gap: .85rem;
+  font-size:1.25rem;
+  font-weight:950;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+}
+.tv-turn i {display:block;width:.4rem;height:.4rem;background:var(--red);border-radius:50%}
+.tv-turn h2 {font-size:3.3rem;margin:.4rem auto 2.45rem; max-width:66rem;overflow-wrap:anywhere}
+.tv-turn em {color:var(--red);font-style:normal}
+.tv-hand {width:67rem; margin:auto}
+.tv-hand::after {transform: rotate(2.35deg)}
+.tv-hand::before {transform: rotate(-2.55deg)}
+.tv-card {
+  display:flex;
+  min-height:31.2rem;
+  width:100%;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding: 2.2rem 4.2rem;
+  animation: deal .45s ease-out;
+  --theme:#f0ad20;
+  --letter:var(--ink);
+}
+@keyframes deal {from{opacity:.7;transform:perspective(82rem) rotateY(34deg) rotateZ(-2deg) scale(.96)}}
+.tv-card .motif {width:8.6rem;height:8.6rem;margin:0}
+.tv-card.face-down .wordmark {font-size:6.2rem; margin:.88rem 0 1.8rem}
+.tv-card.face-down p {font-size:1.9rem; font-weight:850}
+.tv-card.theme-1 {--theme:#d63a29; --letter:#fff}
+.tv-card.theme-2 {--theme:#302823; --letter:#fff}
+.tv-card.theme-3 {--theme:#be4566; --letter:#fff}
+.tv-card:not(.face-down)::before {border:.2rem solid var(--theme)}
+.tv-topic {
+  padding:.53rem 1.6rem;
+  border-radius:3rem;
+  font-size:1.13rem;
+  font-weight:950;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  background:var(--theme);
+  color:var(--letter);
+}
+.tv-card:not(.face-down) p {
+  margin:auto;
+  padding:1.4rem 0;
+  text-wrap:balance;
+  font:750 3.35rem/1.18 var(--serif);
+  color:var(--ink);
+  letter-spacing:-.03em;
+}
+.tv-sign {align-self: stretch; display:flex; align-items:flex-end; justify-content:space-between; margin:0 -1.7rem}
+.tv-sign .motif {width:4.7rem; height:4.7rem; margin-top:-1.8rem}
+.tv-sign .wordmark {font-size:1.7rem;margin:0}
+.tv-next {justify-content:center;gap:.7rem;font-size:1.65rem;margin:2.7rem auto 0;overflow-wrap:anywhere}
+.tv-next svg {height:1.75rem; width:1.75rem}
+.tv-alert {
+  position:absolute;
+  left:50%;
+  bottom:.5rem;
+  transform:translateX(-50%);
+  background:var(--green);
+  font-size:1.25rem;
+  color:white;
+  border-radius:4rem;
+  padding:.6rem 1.3rem;
+  gap:.6rem;
+}
+.tv-page dialog {width:36rem; font-size:1rem}
+.tv-page .modal-body {padding: 3rem}
+.tv-page .modal-body h2 {font-size: 2.5rem; margin-bottom:1.8rem}
+.tv-page .modal-body .tv-stack {width:100%;margin:0}
+.tv-page .modal-body .tv-stack::after,.tv-page .modal-body .tv-stack::before,
+.tv-page .modal-body .tv-ticket .pip,.tv-page .modal-body .tv-ticket::before,
+.tv-page .modal-body .tv-ticket h2 {display:none}
+.tv-page .modal-body .tv-ticket {border:0; box-shadow:none; padding:0}
+.tv-page .close {right:.65rem;top:.65rem;width:3rem;height:3rem}
+.tv-page .close svg {width:1.75rem;height:1.75rem}
+.change-room label {font-size:1.35rem;text-align:center}
+.change-room input {
+  display:block;
+  text-align:center;
+  width:100%;
+  padding:.5rem;
+  letter-spacing:.25em;
+  border:.12rem solid #c7bda9;
+  margin:.85rem 0;
+  border-radius:1rem;
+  font-size:2.4rem;
+}
+.tv-recover {margin:auto}
+.tv-recover .motif {height:7rem;width:7rem}
+.tv-recover h2 {font-size:3.2rem; margin:.9rem}
+.tv-page .btn {font-size:1.45rem; margin-top:1.1rem; min-height:4rem}
+.tv-page .btn svg {width:1.55rem; height:1.55rem}
+.tv-page .error,.tv-recover p {font-size:1.35rem}
+@media (max-aspect-ratio: 4/3) {
+  .tv-mode {font-size: 1.14vw}
+  .tv-bar {padding-top:2.35rem}
+  .tv-turn {margin-top:1rem}
+}
+@media (orientation:portrait) {
+  .tv-mode {font-size:min(2.08vw,1.19vh)}
+  .tv-lobby {width:100%;flex-direction:column;gap:3.6rem}
+  .tv-poster {width:100%}
+  .tv-poster .family {width:18rem;height:14.5rem}
+  .tv-poster .wordmark {font-size:6.2rem}
+  .tv-poster .edition,.tv-wait,.tv-ticket p,.tv-people p {font-size:1.7rem}
+  .tv-stack {width:35rem;margin:0}
+  .tv-bar {font-size:1.7rem; padding-inline:2.4rem}
+  .tv-bar button {height:4.3rem;font-size:1.6rem}
+  .tv-bar button[aria-label] {width:4.3rem}
+  .tv-bar button svg {width:1.8rem;height:1.8rem}
+  .tv-people {max-width:43rem;margin:auto}
+  .tv-people li {font-size:1.65rem}
+  .tv-hand {width:40rem}
+  .tv-card {min-height:49rem}
+  .tv-turn h2 {max-width:42rem;font-size:3.5rem;margin:1rem auto 4rem}
+  .tv-next {font-size:2rem;margin-top:4rem}
+  .tv-card.face-down p {font-size:2.1rem}
+  .tv-page dialog {width:42rem}
+  .tv-page .btn,.change-room label {font-size:2rem}
+  .tv-page .btn {min-height:5rem}
+}

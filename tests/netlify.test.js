@@ -70,4 +70,21 @@ test('la función de Netlify recupera la sala desde Blobs y controla el acceso',
   await blobs.setJSON(code, stored)
   await send({ ...guest, action: 'sync' }, 404)
   await send({ code, action: 'join', name: 'Paz' }, 404)
+
+  await t.test('la sala de TV admite al primer celular y solo permite observar', async () => {
+    const display = await send({ action: 'create-tv' })
+    const tv = { code: display.room.code, token: display.token }
+    const observe = () => send({ ...tv, action: 'sync' })
+    assert.deepEqual((await observe()).room.players, [])
+    const owner = await send({ action: 'join', code: tv.code, name: 'Laura' })
+    assert.equal(owner.room.host, owner.room.me)
+    assert.equal((await observe()).room.players.length, 1)
+    await send({ ...tv, action: 'start', step: 0 }, 403)
+    const screen2 = await send({ action: 'connect-tv', code: tv.code })
+    assert.equal(screen2.room.me, undefined)
+    assert.equal(screen2.room.players.length, 1)
+    assert.notEqual(screen2.token, owner.token)
+    await send({ action: 'leave', code: tv.code, token: owner.token })
+    await send({ ...tv, action: 'sync' }, 404)
+  })
 })

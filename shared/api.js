@@ -13,21 +13,22 @@ export async function handle(request, store) {
     const input = await request.json().catch(() => null)
     if (!input || typeof input.action !== 'string') throw new GameError('Solicitud no válida.')
     const { action, code } = input
-    if (action !== 'create' && (typeof code !== 'string' || !/^[A-Z]{4}$/.test(code))) {
+    const creating = action === 'create' || action === 'create-tv'
+    if (!creating && (typeof code !== 'string' || !/^[A-Z]{4}$/.test(code))) {
       throw new GameError('El código debe tener 4 letras.')
     }
 
     for (let attempt = 0; attempt < 10; attempt++) {
       const now = Date.now()
-      if (action === 'create') {
-        const room = createRoom(input.name, now)
+      if (creating) {
+        const room = createRoom(input.name, now, action === 'create-tv')
         if (!await store.create(room)) continue
-        const token = room.players[0].token
+        const token = room.screenToken ?? room.players[0].token
         return reply({ token, room: snapshot(room, token, now) })
       }
 
       const saved = await store.get(code)
-      if (!saved || !saved.data.players.length || now - saved.data.updatedAt >= TTL) {
+      if (!saved || (!saved.data.players.length && !saved.data.waitingForHost) || now - saved.data.updatedAt >= TTL) {
         throw new GameError('No encontramos la sala. Revisa el código o pide otra invitación.', 404)
       }
       const room = saved.data
@@ -38,6 +39,9 @@ export async function handle(request, store) {
         if (!await store.save(room, saved.etag)) continue
       }
       if (action === 'leave') return reply({left: true})
+      if (action === 'connect-tv') {
+        return reply({token: room.screenToken, room: snapshot(room, room.screenToken, now)})
+      }
       const token = action === 'join' ? player.token : input.token
       return reply({room: snapshot(room, token, now), ...(action === 'join' && { token })})
     }

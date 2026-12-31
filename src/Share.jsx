@@ -2,13 +2,7 @@ import { useEffect, useState } from 'react'
 import { Check, Copy, Share2 } from 'lucide-react'
 import QRCode from 'qrcode'
 
-function inviteUrl(code) {
-  const url = new URL(location.href)
-  if (__LOCAL_LAN__ && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))
-    url.hostname = __LOCAL_LAN__
-  url.searchParams.set('sala', code)
-  return url.href
-}
+import { inviteUrl } from './invite.js'
 
 async function copy(text) {
   if (navigator.clipboard) return navigator.clipboard.writeText(text)

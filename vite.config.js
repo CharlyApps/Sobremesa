@@ -44,6 +44,7 @@ function attachRooms(server) {
 }
 
 export default defineConfig(({command}) => ({
+  build: { target: 'chrome79' },
   plugins: [react(), {
     name: 'sobremesa-local',
     configureServer: attachRooms,

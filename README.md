@@ -11,6 +11,14 @@ Juego de conversación en español para 2 a 25 personas. Cada quien usa su celul
 
 Se mezclan los cuatro temas de las 100 tarjetas. Tanto las tarjetas respondidas como las descartadas quedan fuera hasta agotar el mazo. La sala conserva el mazo al volver a jugar. No hay puntos ni límite de rondas.
 
+## Modo TV en el navegador
+
+Abre `/tv` o selecciona **Modo TV** en la portada. La pantalla genera una sala y muestra un QR que abre el formulario de los jugadores en sus celulares. El primer participante organiza la partida y puede iniciarla cuando haya dos personas. La TV muestra las preguntas, el turno y la ronda sin ocupar un lugar.
+
+Si la partida ya empezó, usa **Cambiar sala** e introduce el código de cuatro letras. Durante el juego, selecciona el código de la esquina superior para mostrar el QR de nuevo. Puedes moverte entre los controles con las flechas y elegir con Enter. Si el navegador admite pantalla completa, aparece un botón para activarla.
+
+En desarrollo, abre la dirección de red de Vite con `/tv` al final y mantén la Mac y los celulares en el mismo wifi. La partida local y la de Netlify tienen salas independientes.
+
 ## Desarrollo
 
 Usa Node.js 22.12 o posterior y npm.

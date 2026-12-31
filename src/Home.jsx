@@ -7,6 +7,7 @@ import {
   LoaderCircle,
   Plus,
   Ticket,
+  Tv,
   UserRound,
 } from 'lucide-react'
 import { Corners, Cover, Motif } from './Art.jsx'
@@ -48,6 +49,12 @@ export default function Home({ invite, error, clearError, enter, loading, showRu
 
   return (
     <main className={join ? 'home joining' : 'home'}>
+      {!join && (
+        <a className="rules-link tv-link" href="/tv" aria-label="Modo TV">
+          <Tv size={20} />
+          <span>Modo TV</span>
+        </a>
+      )}
       <button className="rules-link" onClick={showRules} aria-label="Cómo jugar">
         <CircleHelp size={20} />
         <span>Cómo jugar</span>

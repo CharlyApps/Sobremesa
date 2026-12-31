@@ -174,3 +174,53 @@ test('un teléfono activo toma el control si el anfitrión desaparece', () => {
     (e) => e.status === 403,
   )
 })
+
+test('la pantalla espera a la primera persona y nunca ocupa un turno', () => {
+  const room = createRoom(undefined, 1, true)
+  const tv = { token: room.screenToken, action: 'sync' }
+  assert.equal(room.players.length, 0)
+  assert.equal(room.host, null)
+  assert.equal(update(room, tv, 2), null)
+  const first = update(room, { action: 'join', name: 'Mar' }, 3)
+  const second = update(room, { action: 'join', name: 'Pepe' }, 4)
+  assert.equal(room.host, first.id)
+  update(room, { action: 'start', step: 0, token: first.token }, 5)
+  assert.deepEqual(room.order, [first.id, second.id])
+  for (const action of ['start', 'draw', 'skip', 'done', 'end', 'remove', 'leave']) {
+    assert.throws(
+      () => update(room, { ...tv, action, target: first.id, step: room.step }, 6),
+      (e) => e.status === 403,
+    )
+  }
+  update(room, { action: 'draw', step: room.step, token: first.token }, 7)
+  const view = snapshot(room, tv.token, 8)
+  assert.equal(view.me, undefined)
+  assert.equal(view.card.length, 2)
+  assert.doesNotMatch(JSON.stringify(view), /"(screenToken|token|bag|seen)":/)
+  assert.equal(update(room, tv, 100000), null)
+  assert.equal(room.host, first.id)
+})
+
+test('una pantalla se puede conectar a media partida y sigue la nueva ronda', () => {
+  const {
+    room,
+    players: [a, b],
+    act,
+  } = table('Luz')
+  act(a, 'start')
+  act(a, 'draw')
+  const screen = update(room, { action: 'connect-tv' }, 2)
+  assert.notEqual(screen.token, a.token)
+  assert.deepEqual(snapshot(room, screen.token, 3).card, room.card)
+  const first = room.card
+  act(a, 'skip')
+  assert.notDeepEqual(snapshot(room, screen.token, 4).card, first)
+  act(a, 'done')
+  act(b, 'draw')
+  act(b, 'done')
+  const view = snapshot(room, screen.token, 5)
+  assert.equal(view.round, 2)
+  assert.equal(view.card, null)
+  assert.equal(view.order[view.turn], a.id)
+  assert.equal(view.players.length, 2)
+})

@@ -32,12 +32,17 @@ function addPlayer(room, name, now) {
   return player
 }
 
-export function createRoom(name, now) {
+export function createRoom(name, now, fromTV = false) {
   const room = {
     code: makeCode(), players: [], host: null, version: 1, updatedAt: now,
     phase: 'lobby', round: 0, order: [], turn: 0, step: 0, card: null, bag: [], last: null,
   }
-  room.host = addPlayer(room, name, now).id
+  if (fromTV) {
+    room.screenToken = randomUUID()
+    room.waitingForHost = true
+  } else {
+    room.host = addPlayer(room, name, now).id
+  }
   return room
 }
 
@@ -115,7 +120,24 @@ function play(room, player, request) {
 
 // Mutate a private copy. The store commits it only if the read version is still current.
 export function update(room, request, now) {
-  if (request.action === 'join') return addPlayer(room, request.name, now)
+  if (request.action === 'join') {
+    const player = addPlayer(room, request.name, now)
+    if (room.waitingForHost) {
+      room.host = player.id
+      delete room.waitingForHost
+    }
+    return player
+  }
+  // The screen has no seat, host privileges or heartbeat. Only players keep a room alive.
+  if (request.action === 'connect-tv') {
+    if (room.screenToken) return null
+    room.screenToken = randomUUID()
+    return {token: room.screenToken}
+  }
+  if (room.screenToken && request.token === room.screenToken) {
+    if (request.action === 'sync') return null
+    throw new GameError('La pantalla solo puede mostrar la partida.', 403)
+  }
   const player = room.players.find(p => p.token === request.token)
   if (!player) throw new GameError('Ya no estás en esta sala.', 403)
   const host = room.players.find(p => p.id === room.host)
