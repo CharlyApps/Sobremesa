@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createRoom, update, snapshot, GameError } from '../shared/game.js'
 import { figures, speeds } from '../shared/figures.js'
+import { pregones } from '../shared/pregones.js'
 import { handle } from '../shared/api.js'
 
 function setup() {
@@ -24,18 +25,53 @@ test('se reparten 25 tablas privadas de 16 figuras distintas, también a quien l
   act(host, 'start')
   join('Último')
   const sets = new Set()
+  const tables = new Set()
   for (const p of room.players) {
     const { board, marked } = view(p.token)
     assert.equal(board.length, 16)
     assert.equal(new Set(board).size, 16)
     assert.ok(board.every((n) => figures[n - 1]))
     sets.add([...board].sort().join(','))
+    tables.add(view(p.token).table)
     assert.deepEqual(marked, [])
     assert.doesNotMatch(JSON.stringify(view(p.token)), /hands|pile|token/i)
   }
   assert.equal(sets.size, 25)
+  assert.equal(tables.size, 25)
   assert.doesNotMatch(JSON.stringify(snapshot(room, tv, 0)), /board|marked|hands|pile|token/i)
   assert.throws(() => join('Extra'), GameError)
+})
+
+test('el número de cartón se conserva aunque salga otra persona y se reutiliza el libre', () => {
+  const { host, guest, act, join, view } = setup()
+  const third = join('Sandra')
+  act(host, 'start')
+  assert.equal(view(guest).table, 2)
+  assert.equal(view(third).table, 3)
+  act(guest, 'leave')
+  assert.equal(view(third).table, 3)
+  assert.equal(view(join('Juan')).table, 2)
+})
+
+test('hay 54 pregones opcionales, una carta boca abajo no se marca y el modo rápido solo canta el nombre', () => {
+  const { room, host, guest, act, view } = setup()
+  assert.equal(pregones.length, figures.length)
+  assert.equal(new Set(pregones).size, figures.length)
+  assert.equal(view(host).verses, false)
+  assert.throws(() => act(guest, 'verses', true), GameError)
+  act(host, 'verses', true)
+  act(host, 'start')
+  assert.equal(view(guest, 900).revealIn, 2000)
+  // Place the first called card on the test board if it wasn't already there.
+  const n = room.lot.called[0]
+  const board = room.lot.hands[room.host].board
+  if (!board.includes(n)) board[0] = n
+  assert.throws(() => act(host, 'mark', n, 2800), GameError)
+  act(host, 'mark', n, 2900)
+  assert.deepEqual(view(host).marked, [n])
+  act(host, 'speed', 3, 3500)
+  act(host, 'next', null, 3700)
+  assert.equal(view(guest, 3700).revealIn, 0)
 })
 
 test('solo el anfitrión y la pantalla de origen pasan cartas, la TV nunca ocupa un asiento', () => {

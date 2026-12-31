@@ -14,9 +14,11 @@ Se mezclan los cuatro temas de las 100 tarjetas. Tanto las tarjetas respondidas 
 ## Lotería mexicana
 
 1. El anfitrión elige el ritmo y empieza desde el celular. Por defecto sale una carta cada 5 segundos. También se puede elegir 3, 8 o 12 segundos o pasar las cartas manualmente.
-2. Cada persona recibe una tabla privada de 4 × 4. Las 54 cartas salen al azar sin repetirse. Toca cada figura cantada para ponerle un frijolito. Si llegas tarde, puedes marcar las figuras que ya salieron.
+2. Cada persona recibe un cartón numerado de 4 × 4. Las 54 cartas salen al azar sin repetirse. Busca la figura por su número, ilustración o nombre y tócala para ponerle un frijolito. Si llegas tarde, puedes marcar las figuras que ya salieron. Pulsa **Ver pistas** para resaltar las que te faltan.
 3. El anfitrión y la TV que creó la sala pueden adelantar una carta, cambiar el ritmo, pausar o reanudar. Otra pantalla conectada por código solo muestra y canta las cartas. La voz se puede silenciar en cada TV. Después de recargar la página puede hacer falta pulsar **Activar voz**.
 4. Al completar las 16 casillas pulsa **¡Lotería!**. La primera tabla completa validada por el servidor gana. Al agotarse el mazo aún se pueden marcar figuras y reclamar la victoria. La revancha reparte tablas nuevas.
+
+La TV canta el nombre de cada figura. En la sala de espera, el anfitrión puede activar los **pregones** para escuchar una pista antes de que se voltee la carta. A 3 segundos por carta se usa únicamente el nombre. Los pregones son originales y están en `shared/pregones.js`.
 
 El servidor mantiene el reloj en la sala y avanza una vez por plazo al sincronizar los dispositivos. Si se pierde la conexión, al volver se revela una sola carta. La lógica está en `shared/loteria.js`, los nombres en `shared/figures.js` y las ilustraciones originales y la voz sintética generada con Sound en `src/assets/loteria/`.
 

@@ -77,7 +77,7 @@ function removePlayer(room, id) {
   if (room.lot) {
     delete room.lot.hands[id]
     if (room.phase === 'playing' && room.players.length < 2) {
-      room.lot = lottery(room.lot.seconds)
+      room.lot = lottery(room.lot.seconds, room.lot.verses)
       room.phase = 'lobby'
       room.step++
     }

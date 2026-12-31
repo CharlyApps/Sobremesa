@@ -49,10 +49,12 @@ async function request(data) {
   }
   if (!res.ok) throw Object.assign(new Error(result.error), { status: res.status })
   const lot = result.room?.lot
-  if (lot?.remaining != null) {
+  if (lot) {
     // Use the server's remaining interval even when the devices' clocks differ.
     const now = Date.now()
-    lot.deadline = now + lot.remaining - Math.min((now - sent) / 2, 250)
+    const serverTime = now - Math.min((now - sent) / 2, 250)
+    if (lot.remaining != null) lot.deadline = serverTime + lot.remaining
+    if (lot.revealIn) lot.revealAt = serverTime + lot.revealIn
   }
   return result
 }
@@ -120,6 +122,20 @@ export function useRoom() {
     const clock = setTimeout(() => refresh.current?.(), Math.max(100, deadline - Date.now() + 50))
     return () => clearTimeout(clock)
   }, [deadline])
+
+  const revealAt = room?.lot?.revealAt
+  useEffect(() => {
+    if (!revealAt) return
+    const timer = setTimeout(
+      () => {
+        setRoom((old) =>
+          old?.lot?.revealAt === revealAt ? { ...old, lot: { ...old.lot, revealAt: null } } : old,
+        )
+      },
+      Math.max(0, revealAt - Date.now()),
+    )
+    return () => clearTimeout(timer)
+  }, [revealAt])
 
   async function submit(input) {
     if (pending.current) return

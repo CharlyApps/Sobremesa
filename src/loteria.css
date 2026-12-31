@@ -18,45 +18,74 @@
   background:var(--paper); border: 1.5px solid var(--green);
   border-radius: 14px; box-shadow:0 3px 0 #18483522
 }
-.current-call .figure {width:62px; flex:none}
+.verse-mode {
+  display:flex; justify-content:center; align-items:center; gap:7px;
+  margin-top:10px; font-size:14px; font-weight:800; cursor:pointer
+}
+.verse-mode input {flex:none; width:18px; height:18px; margin:0; accent-color:var(--green)}
+.current-call {min-height:76px; padding-block:6px}
+.current-call .printed {width:48px; height:61px; flex:none; font-size:5.5px; border:1px solid #563828}
+.current-call p {font:700 16px/1.13 var(--serif); text-wrap:balance}
 .current-call h2 {font-size:clamp(22px,5.9vw,29px)}
 .current-call small {font-weight:900; color:#7c533c; letter-spacing:.055em; text-transform:uppercase; font-size:11px}
 .countdown {font-size:.88em; font-weight:850; margin-left:auto; color:var(--green); white-space:nowrap}
 .countdown span {display:block; height:.36em; border-radius:.3em; overflow:hidden; background:#dddfd0; margin-top:.38em}
 .countdown i {display:block; width:100%; height:100%; background:#cf3e25; transform-origin:left; transition:transform .2s linear}
-.board-head {display:flex; align-items:center; justify-content:space-between; margin:16px 0 8px}
-.board-head h3 {font-size:22px}
-.board-head b {font-size:15px; font-weight:900}
+.carton {
+  position:relative; margin-top:13px; background:#fff0cc; color:#241908;
+  padding: 0 1.75% 1.75%; border:1px solid #68411d; border-radius:3px;
+  box-shadow:0 3px 0 #c69e5d, 0 4px 0 #6b4923, 0 8px 14px -6px #562b0f60;
+  container-type:inline-size;
+}
+.board-head {
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+  padding:1.9% 0 1.8%; font-size:min(2.9vw,14px); font-size:3.25cqw; gap:.45em;
+}
+.board-head h3 {
+  text-align:center; color:#ae211a; letter-spacing:.045em;
+  font:400 1.49em/1.13 Anton,Impact,sans-serif;
+  text-transform:uppercase; white-space:nowrap;
+}
+.board-head h3::before,.board-head h3::after {content:"✦"; font:700 .8em Georgia,serif; margin:0 .44em}
+.board-head b {text-align:left; text-transform:uppercase; font-weight:1000; white-space:nowrap}
+.board-head b:last-child {text-align:right}
 .board {
-  display:grid; grid-template-columns:repeat(4,1fr); gap: 3px;
-  padding:5px; background:#143f34; border-radius:12px;
-  box-shadow:0 4px 0 #123a2b32;
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:2px; border:2px solid #322416; background:#322416
 }
 .board button {
-  position:relative; border-radius:6px; font-size:clamp(10px,2.65vw,12.5px);
-  color:#332923; background:var(--paper);
-  flex-direction: column; gap:3px; padding:6% 0 5%; opacity:1; line-height:1.18;
-  isolation:isolate
+  position:relative; padding:0; display:block; font-size:clamp(9px,2.8vw,13px);
+  font-size:3.43cqw; opacity:1; isolation:isolate;
 }
-.board button:nth-child(3n+1) {background:#ffefd4}
-.board button:nth-child(3n+2) {background:#e7f4eb}
-.board .figure {width:72%}
-.board button span:last-of-type {font-weight:950; white-space:nowrap; font-size:.98em}
-.board .available {background:#ffe080 !important; box-shadow:inset 0 0 0 3px #e88b12; animation: tap-me .4s ease-out}
-.board .available:active {transform:scale(.92)}
-.board button:focus-visible {outline-color:#f36639; outline-offset:-4px}
-@keyframes tap-me {50% {transform:scale(1.08)}}
-.board .marked .figure {opacity:.55}
+.board button:before {content:''; display:block; padding-top:121%}
+.board .printed {position:absolute; top:0; left:0}
+.board .print-art .figure {width:80%; left:10%; bottom:2%}
+.board .print-art b {font-size:1.12em}
+.board .print-name {font-size:.97em; letter-spacing:.01em; line-height:1.38}
+.board .hint .printed::after {
+  content:""; position:absolute; inset:0; box-shadow:inset 0 0 0 3px #ffe040, inset 0 0 0 4px #a34117;
+}
+.board button:enabled:active {transform:scale(.94)}
+.board button:focus-visible {outline-color:#9d230d; outline-offset:-3px}
 .bean {
-  display:grid; place-items:center; width:52%; height:37%; top:21%;
-  position:absolute; border-radius:53% 48% 54% 42% / 62% 45% 56% 44%;
-  transform:rotate(-32deg); animation:drop-bean .3s ease;
-  background:radial-gradient(ellipse at 30% 20%, #bd7554 0%,#943521 24%,#651c15 66%,#36120a 95%);
-  border:1px solid #45170d; box-shadow: 0 3px 4px #1d0c046b,inset 0 1px 2px #fcc49e
+  --angle:-30deg;
+  position:absolute; width:55%; height:29%; top:34%; left:22%;
+  transform:rotate(var(--angle)); animation:drop-bean .28s ease-out;
+  border-radius:50% 47% 54% 43% / 65% 58% 48% 50%;
+  background:radial-gradient(ellipse at 36% 24%,#ae7254 0%,#753422 23%,#4f1e16 55%,#190e0a 95%);
+  border:1px solid #32180d; box-shadow:1px 4px 4px #1d0c0480,inset 0 1px 3px #fbcb9b
 }
-.bean svg {width:62%; height:80%; transform: rotate(32deg); color:#fff; stroke-width:3}
-@keyframes drop-bean {from {opacity:0; transform: translateY(-30%) rotate(-8deg) scale(1.45)}}
-.mark-tip {font-size:15px; text-align:center; font-weight:850; padding:13px 0 3px}
+.bean:before {
+  content:''; position:absolute; width:32%; height:14%; left:32%; bottom:13%;
+  border-radius:60%; background:#e2b48d;
+  box-shadow:0 0 2px 2px #2e120e, inset 0 2px 1px #673822;
+}
+.board button:nth-child(3n) .bean {--angle:29deg; left:26%}
+.board button:nth-child(3n+1) .bean {--angle:-61deg; top:30%}
+@keyframes drop-bean {from {opacity:0; transform:translateY(-32%) rotate(var(--angle)) scale(1.35)}}
+.mark-tip {font-size:15px; font-weight:800; margin:8px 0 0; display:flex; align-items:center; justify-content:space-between; gap:6px}
+.mark-tip button {white-space:nowrap; text-decoration:underline; font-size:.95em; min-height:36px}
+.mark-tip button[aria-pressed=true] {color:var(--red)}
 .claim {margin-top:13px; background:#c73322; color:white; border-color:#a92e1b; box-shadow:0 3px 0 #8b2f18; font:800 24px var(--serif)}
 .call-controls {display:flex; gap:.65em; width:100%; margin-top:.8em}
 .call-controls .btn {flex:1; font-size:16px; min-height:46px; padding:8px; white-space:nowrap; gap:.4em}
@@ -78,18 +107,19 @@
   .lot-room .qr, .lot-room .qr img {height:106px;width:106px}
   .lot-room .tempo {font-size:15px}
   .current-call {gap:9px; padding:8px 10px}
-  .current-call .figure {width:14vw;max-width:56px}
+  .current-call {min-height:65px; padding-block:4px}
+  .current-call .printed {width:41px;height:53px; font-size:4.8px}
+  .current-call p {font-size:14px}
   .current-call .countdown {font-size:12px}
   .current-call h2 {font-size:clamp(19px,5.3vw,26px)}
-  .board-head {margin:12px 0 6px}
-  .board-head h3 {font-size:20px}
+  .carton {margin-top:10px}
   .lottery-table .tempo {margin-top: .8em}
   .mark-tip {font-size:14px}
   .call-controls .btn {font-size:14px}
   .call-controls .btn svg {width:1.25em}
 }
 @media (max-width:370px) {
-  .board button {font-size:9.5px}
+  .verse-mode {font-size:12px}
   .call-controls .btn {font-size:13px}
   .current-call .countdown {font-size:10px}
 }
@@ -98,39 +128,41 @@
   .lot-room .playing {padding-top:12px}
   .current-call {padding:5px 10px}
   .current-call h2 {font-size:21px}
-  .current-call .figure {width:46px}
+  .current-call {min-height:60px}
+  .current-call .printed {width:36px; height:46px; font-size:4px}
   .countdown {font-size:12px}
-  .board-head {margin:8px 0 5px}
-  .board .figure {width:62%}
-  .board button {font-size:clamp(9px,1.39vh,12px)}
+  .carton {margin-top:10px}
   .lottery-table .tempo {font-size:14px; margin-top:.7em}
   .call-controls {margin-top:.6em}
   .call-controls .btn {min-height:40px; font-size:14px}
-  .mark-tip {padding-top:10px; font-size:14px}
+  .mark-tip {font-size:14px}
 }
 .lot-tv {
   display:flex; align-items:center; justify-content:space-between;
   margin:auto; width:74rem; padding:1.25rem 0 3.4rem
 }
-.giant-stack {width:29rem}
-.giant-stack.stack::before {transform:rotate(-4deg)}
-.giant-stack.stack::after {transform:rotate(4deg)}
+.giant-stack {width:28.2rem}
+.tv-page .giant-stack.stack::before, .tv-page .giant-stack.stack::after {
+  border-radius:.55rem; border-color:#39261a; box-shadow:.09rem .35rem .6rem #3b210f30;
+}
+.giant-stack.stack::before {transform:rotate(-5deg)}
+.giant-stack.stack::after {transform:rotate(5deg)}
 .giant-card {
-  height:38rem; padding:1.25rem 1.25rem .65rem;
-  display:flex; flex-direction:column; justify-content:space-between;
-  align-items:center; animation:deal .34s ease-out
+  height:38.4rem; padding:.82rem; border:.13rem solid #34251d;
+  border-radius:.55rem; background:#fff2d4; box-shadow:.15rem .25rem .5rem #381b0e36;
+  animation:deal .32s ease-out; font-size:3rem
 }
-.giant-card > div {
-  position:relative; width:100%; flex:1; background:#cde8e6;
-  display:flex; align-items:center; justify-content:center;
-  border: .12rem solid var(--green); border-radius:1rem
+.giant-card .printed {border:.125rem solid #2e2219}
+.giant-card .print-name {line-height:1.65; font-size:1.12em; border-top-width:.12rem}
+.giant-card .print-art .figure {width:90%;left:5%;bottom:4%}
+.card-back {
+  width:100%; height:100%; display:flex; flex-direction:column;
+  justify-content:space-between; align-items:center; background:#9f251e; color:#fff3ce;
+  outline:.32rem double currentColor; outline-offset:-.75rem; padding:2.5rem;
+  background-image:repeating-linear-gradient(45deg,#f4ab630d 0 1px,transparent 1px .38rem)
 }
-.giant-card strong {position:absolute; font:800 2.65rem/1 var(--serif);top:.8rem;left:.95rem}
-.giant-card .figure {width:91%; margin-top:2.5rem}
-.giant-card h2 {
-  color:#153931; margin:.7rem auto .8rem;
-  font:400 3.8rem/1.13 Anton,sans-serif; letter-spacing:.025em; text-transform:uppercase
-}
+.card-back span {font:400 1.68rem Anton,sans-serif; text-transform:uppercase; letter-spacing:.095em}
+.card-back p {font:750 2.65rem/1.2 var(--serif); text-wrap:balance}
 .lot-tv-side {width:36rem; font-size:1.62rem; display:flex; flex-direction:column; gap:2rem; text-align:left}
 .lot-tv-info {display:flex; align-items:center; justify-content:space-between}
 .lot-tv-info h3, .lot-tv-side > h3 {font-size:2.25rem}
@@ -145,12 +177,12 @@
 .recent > div {display:flex; height:10.6rem; gap:.8rem;align-items:center}
 .recent p {font-size:1.75rem; max-width:28rem; text-wrap:balance}
 .small-card {
-  display:flex; flex-direction:column; justify-content:space-between;
-  background:var(--paper); border:.11rem solid var(--green);
-  border-radius:.6rem; width:8.4rem; height:100%;
-  padding:.8rem .45rem .6rem; text-align:center; font-size:1.08rem; font-weight:900
+  background:#fff2d4; border:.1rem solid #382716;
+  border-radius:.2rem; width:8.4rem; height:100%; padding:.22rem;
+  box-shadow:0 .2rem .2rem #44250c22;
 }
-.small-card .figure {margin:auto; width:94%}
+.small-card .printed {border:1px solid #57361a; font-size:.94rem}
+.small-card .print-art .figure {width:82%; left:9%; bottom:2%}
 @media (orientation:portrait) {
   .lot-tv {width:100%; flex-direction:column; gap:3.5rem; padding:3rem 0}
   .lot-tv-side {width:40rem; gap:1.45rem}

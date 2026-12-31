@@ -1,8 +1,8 @@
 import { GameError, shuffle } from './common.js'
 import { figures, speeds, boardSize } from './figures.js'
 
-export function lottery(seconds = 5) {
-  return { seconds, due: null, called: [], winner: null, hands: {}, pile: [] }
+export function lottery(seconds = 5, verses = false) {
+  return { seconds, verses, due: null, called: [], winner: null, hands: {}, pile: [] }
 }
 
 function mix() {
@@ -14,12 +14,15 @@ export function deal(lot, player) {
   do {
     board = mix().slice(0, boardSize)
   } while (Object.values(lot.hands).some((hand) => hand.board.every((n) => board.includes(n))))
-  lot.hands[player.id] = { board, marked: [] }
+  let table = 1
+  while (Object.values(lot.hands).some((hand) => hand.table === table)) table++
+  lot.hands[player.id] = { board, marked: [], table }
 }
 
 function callCard(lot, now, running) {
   if (!lot.pile.length) throw new GameError('Ya salieron todas las cartas.')
   lot.called.push(lot.pile.pop())
+  lot.revealAt = lot.verses && lot.seconds !== 3 ? now + 2900 : null
   lot.due = running && lot.seconds && lot.pile.length ? now + lot.seconds * 1000 : null
 }
 
@@ -43,7 +46,8 @@ export function playLottery(room, player, request, now) {
     if (request.deal !== lot.deal) throw new GameError('La tabla cambió.', 409)
     const { board, marked } = lot.hands[player.id]
     if (action === 'mark') {
-      if (!board.includes(target) || !lot.called.includes(target)) {
+      const hidden = now < lot.revealAt && target === lot.called.at(-1)
+      if (hidden || !board.includes(target) || !lot.called.includes(target)) {
         throw new GameError('Solo puedes marcar cartas de tu tabla que ya se cantaron.')
       }
       if (!marked.includes(target)) marked.push(target)
@@ -63,7 +67,7 @@ export function playLottery(room, player, request, now) {
     if (room.players.length < 2) throw new GameError('Falta alguien más para empezar.')
     room.phase = 'playing'
     room.round++
-    room.lot = lottery(lot.seconds)
+    room.lot = lottery(lot.seconds, lot.verses)
     room.lot.deal = room.step + 1
     room.lot.pile = mix()
     for (const person of room.players) deal(room.lot, person)
@@ -72,7 +76,9 @@ export function playLottery(room, player, request, now) {
     room.phase = 'ended'
     lot.due = null
   } else if (host || (!player && room.controlToken && request.token === room.controlToken)) {
-    if (action === 'speed' && speeds.includes(target)) {
+    if (action === 'verses' && host && !playing && typeof target === 'boolean') {
+      lot.verses = target
+    } else if (action === 'speed' && speeds.includes(target)) {
       lot.seconds = target
       lot.due = playing && target && lot.pile.length ? now + target * 1000 : null
     } else if (playing && action === 'next') {
@@ -91,6 +97,8 @@ export function lotteryView(room, me, token, now) {
   return {
     called,
     seconds,
+    verses: room.lot.verses ?? false,
+    revealIn: room.phase === 'playing' ? Math.max(0, (room.lot.revealAt ?? 0) - now) : 0,
     winner,
     deal,
     remaining: due ? Math.max(0, due - now) : null,

@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
-import { Check, Clock3, Pause, Play, SkipForward, Trophy } from 'lucide-react'
+import { Clock3, Pause, Play, SkipForward, Trophy } from 'lucide-react'
 import { figures, speeds, boardSize } from '../shared/figures.js'
-import { Figure } from './GamePicker.jsx'
+import { pregones } from '../shared/pregones.js'
+import { LoteriaCard } from './GamePicker.jsx'
 import './loteria.css'
 
-export function Speed({ lot, act, busy }) {
+export function Speed({ lot, act, busy, lobby }) {
   return (
     <div className="tempo">
       <div className="tempo-caption">
@@ -25,6 +26,17 @@ export function Speed({ lot, act, busy }) {
         </div>
       ) : (
         <strong>{lot.seconds ? 'Una cada ' + lot.seconds + ' segundos' : 'Manual'}</strong>
+      )}
+      {lobby && lot.controls && lot.seconds !== 3 && (
+        <label className="verse-mode">
+          <input
+            type="checkbox"
+            checked={lot.verses}
+            disabled={busy}
+            onChange={(e) => act('verses', e.target.checked)}
+          />
+          Cantar un pregón antes del nombre
+        </label>
       )}
     </div>
   )
@@ -103,60 +115,71 @@ export function Board({ room, act, busy }) {
   const { marked, called, board } = lot
   const number = called[called.length - 1]
   const full = marked.length === boardSize
-  const pending = board.filter((n) => called.includes(n) && !marked.includes(n)).length
+  const [notice, setNotice] = useState('')
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(''), 1700)
+    return () => clearTimeout(timer)
+  }, [notice])
+  const table = lot.table ?? room.players.findIndex((p) => p.id === room.me) + 1
+  const [hints, setHints] = useState(false)
   return (
     <section className="lottery-table">
       <div className="current-call">
-        <Figure number={number} />
+        {!lot.revealAt && <LoteriaCard number={number} />}
         <div aria-live="polite">
           <small>
             Carta {called.length} de {figures.length}
           </small>
-          <h2>{figures[number - 1]}</h2>
+          {lot.revealAt ? <p>{pregones[number - 1]}</p> : <h2>{figures[number - 1]}</h2>}
         </div>
         <Countdown lot={lot} />
       </div>
-      <div className="board-head">
-        <h3>Tu tabla</h3>
-        <b>
-          {marked.length} de {boardSize}
-        </b>
-      </div>
-      <div className="board">
-        {board.map((n) => {
-          const done = marked.includes(n)
-          const ready = called.includes(n) && !done
-          return (
-            <button
-              key={n}
-              className={done ? 'marked' : ready ? 'available' : ''}
-              disabled={busy || !ready}
-              onClick={() => act('mark', n)}
-              aria-label={figures[n - 1] + (done ? ', marcada' : ready ? ', marcar' : ', aún no sale')}
-            >
-              <Figure number={n} />
-              <span>{figures[n - 1]}</span>
-              {done && (
-                <i className="bean">
-                  <Check />
-                </i>
-              )}
-            </button>
-          )
-        })}
+      <div className="carton">
+        <div className="board-head">
+          <b>Tabla Nº {String(table).padStart(2, '0')}</b>
+          <h3>Lotería mexicana</h3>
+          <b>
+            {marked.length} de {boardSize}
+          </b>
+        </div>
+        <div className="board">
+          {board.map((n) => {
+            const done = marked.includes(n)
+            const ready = called.includes(n) && !(lot.revealAt && n === number)
+            return (
+              <button
+                key={n}
+                className={done ? 'marked' : hints && ready ? 'hint' : ''}
+                disabled={busy || done}
+                onClick={() => {
+                  setNotice(ready ? '' : figures[n - 1] + ' todavía no ha salido.')
+                  if (ready) act('mark', n)
+                }}
+                aria-label={
+                  n + '. ' + figures[n - 1] + (done ? ', marcada' : ready ? ', marcar' : ', aún no sale')
+                }
+              >
+                <LoteriaCard number={n} />
+                {done && <i className="bean" aria-hidden="true" />}
+              </button>
+            )
+          })}
+        </div>
       </div>
       {full ? (
         <button className="btn claim" disabled={busy} onClick={() => act('claim')}>
           <Trophy /> ¡Lotería!
         </button>
       ) : (
-        <p className="mark-tip" role="status">
-          {pending === 0
-            ? 'Toca las figuras cuando salgan.'
-            : pending === 1
-              ? '¡Toca la figura resaltada!'
-              : 'Tienes ' + pending + ' figuras por marcar.'}
-        </p>
+        <div className="mark-tip">
+          <p role="status">
+            {notice || (hints ? 'Marca las figuras resaltadas.' : 'Toca la figura para marcarla.')}
+          </p>
+          <button type="button" aria-pressed={hints} onClick={() => setHints(!hints)}>
+            {hints ? 'Ocultar pistas' : 'Ver pistas'}
+          </button>
+        </div>
       )}
       <Controls {...{ lot, act, busy }} />
       {lot.controls && called.length < figures.length && <Speed {...{ lot, act, busy }} />}
@@ -172,12 +195,20 @@ export function LotteryTV({ room, act }) {
   return (
     <section className="lot-tv">
       <div className="stack giant-stack">
-        <article key={number} className="giant-card paper" aria-live="polite">
-          <div>
-            <strong>{number}</strong>
-            <Figure number={number} />
-          </div>
-          <h2>{figures[number - 1]}</h2>
+        <article
+          key={number + (lot.revealAt ? '-back' : '-front')}
+          className="giant-card"
+          aria-live="polite"
+        >
+          {lot.revealAt ? (
+            <div className="card-back">
+              <span>Lotería mexicana</span>
+              <p>{pregones[number - 1]}</p>
+              <span>¿Qué será?</span>
+            </div>
+          ) : (
+            <LoteriaCard number={number} />
+          )}
         </article>
       </div>
       <div className="lot-tv-side">
@@ -195,8 +226,7 @@ export function LotteryTV({ room, act }) {
               .reverse()
               .map((n) => (
                 <div className="small-card" key={n}>
-                  <Figure number={n} />
-                  <span>{figures[n - 1]}</span>
+                  <LoteriaCard number={n} />
                 </div>
               ))}
             {called.length === 1 && <p>Marca en tu celular las figuras que salgan.</p>}
@@ -204,11 +234,15 @@ export function LotteryTV({ room, act }) {
         </div>
         {called.length === figures.length ? (
           <h3>¡Revisa tu tabla y canta lotería!</h3>
-        ) : (
+        ) : lot.controls ? (
           <>
             <Speed {...{ lot, act }} />
             <Controls {...{ lot, act }} />
           </>
+        ) : (
+          <p>
+            Completa tu tabla y canta <strong>¡Lotería!</strong>
+          </p>
         )}
       </div>
     </section>

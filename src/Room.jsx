@@ -245,7 +245,7 @@ export default function Room({ room, act, busy, showRules, error, offline }) {
             <div className="invite">{share}</div>
             <div className="group">
               {players}
-              {room.lot && <Speed lot={room.lot} act={act} busy={busy} />}
+              {room.lot && <Speed lot={room.lot} act={act} busy={busy} lobby />}
               {host ? (
                 <>
                   {!canStart && <p role="status">Invita al menos a una persona para empezar.</p>}

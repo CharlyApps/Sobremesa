@@ -55,8 +55,8 @@ export default function App() {
                 creó la sala pueden pausar o ajustar el ritmo.
               </li>
               <li>
-                <b>Pon tus frijolitos.</b> Toca las figuras que hayan salido. Puedes marcar también las
-                anteriores.
+                <b>Pon tus frijolitos.</b> Toca las figuras que hayan salido. Si se te escapó una,
+                usa «Ver pistas» para encontrarla.
               </li>
               <li>
                 <b>¡Lotería!</b> Llena las 16 casillas y toca el botón. Gana quien cante lotería primero

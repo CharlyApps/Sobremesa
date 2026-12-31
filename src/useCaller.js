@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import recording from './assets/loteria/canto.mp3'
+import verses from './assets/loteria/pregones.mp3'
 import { figures } from '../shared/figures.js'
 
-// The TV plays a single downloaded recording, with one isolated call every two seconds.
-// Starting the context from the remote's click also works on browsers that block autoplay.
+async function loadTrack(ctx, url) {
+  const response = await fetch(url)
+  if (!response.ok) throw new Error('No se pudo cargar el canto.')
+  return ctx.decodeAudioData(await response.arrayBuffer())
+}
+
+// Start the context from the remote's click for browsers that block autoplay.
 export default function useCaller(room) {
   const context = useRef(null)
-  const [buffer, setBuffer] = useState(null)
+  const [names, setNames] = useState(null)
+  const clues = useRef(null)
   const [enabled, setEnabled] = useState(false)
   const [failed, setFailed] = useState(false)
   const lot = room?.lot
@@ -35,13 +42,11 @@ export default function useCaller(room) {
   }
 
   useEffect(() => {
-    if (!enabled || !lot || buffer || failed) return
+    if (!enabled || !lot || names || failed) return
     let active = true
-    fetch(recording)
-      .then((r) => r.arrayBuffer())
-      .then((bytes) => context.current.decodeAudioData(bytes))
+    loadTrack(context.current, recording)
       .then((data) => {
-        if (active) setBuffer(data)
+        if (active) setNames(data)
       })
       .catch(() => {
         if (active) setFailed(true)
@@ -49,20 +54,49 @@ export default function useCaller(room) {
     return () => {
       active = false
     }
-  }, [enabled, !!lot, buffer, failed])
+  }, [enabled, !!lot, names, failed])
+
+  const needsClues = enabled && lot?.verses && lot.seconds !== 3
+  useEffect(() => {
+    if (!needsClues || clues.current) return
+    let active = true
+    loadTrack(context.current, verses)
+      .then((data) => {
+        if (active) clues.current = data
+      })
+      .catch(() => {
+        /* The name still plays when the face is revealed. */
+      })
+    return () => {
+      active = false
+    }
+  }, [needsClues])
 
   useEffect(() => {
-    if (!number || !enabled || !buffer) return
+    if (!number || !enabled || !names) return
     const ctx = context.current
-    const source = ctx.createBufferSource()
-    source.buffer = buffer
-    source.connect(ctx.destination)
-    source.start(0, (number - 1) * 2 + 0.32, 1.5)
-    return () => {
-      source.stop()
-      source.disconnect()
+    const sources = []
+    function play(buffer, at, offset, length) {
+      const source = ctx.createBufferSource()
+      source.buffer = buffer
+      source.connect(ctx.destination)
+      source.start(ctx.currentTime + at, offset, length)
+      sources.push(source)
     }
-  }, [room?.code, lot?.deal, number, enabled, buffer])
+    // One cue per draw. Re-syncing the countdown must never restart the recording.
+    let delay = Math.max(0, (lot.revealAt - Date.now()) / 1000 || 0)
+    if (delay >= 1.45 && clues.current) {
+      play(clues.current, 0, (number - 1) * 3.5, 2.82)
+      delay = Math.max(delay, 2.78)
+    }
+    play(names, delay, (number - 1) * 2 + 0.32, 1.5)
+    return () => {
+      for (const source of sources) {
+        source.stop()
+        source.disconnect()
+      }
+    }
+  }, [room?.code, lot?.deal, number, enabled, names])
 
   useEffect(
     () => () => {
