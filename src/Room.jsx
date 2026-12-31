@@ -17,6 +17,7 @@ import Share from './Share.jsx'
 import Dialog from './Dialog.jsx'
 import { Board, Speed, Winner } from './Loteria.jsx'
 import { usePreloadFigures } from './GamePicker.jsx'
+import useCaller from './useCaller.js'
 
 function Players({ room, remove }) {
   return (
@@ -151,6 +152,8 @@ export default function Room({ room, act, busy, showRules, error, offline }) {
   const close = () => setModal(null)
   useEffect(() => setModal(null), [room.phase])
   const host = room.me === room.host
+  const singOnPhone = host && !room.lot?.hasScreen
+  const caller = useCaller(room, singOnPhone)
   const playing = room.phase === 'playing'
   const ended = room.phase === 'ended'
   const canStart = room.players.length > 1
@@ -221,7 +224,11 @@ export default function Room({ room, act, busy, showRules, error, offline }) {
       )}
       {playing ? (
         <div className="playing">
-          {room.lot ? <Board {...{ room, act, busy }} /> : <Table {...{ room, act, busy, remove }} />}
+          {room.lot ? (
+            <Board {...{ room, act, busy, caller }} />
+          ) : (
+            <Table {...{ room, act, busy, remove }} />
+          )}
           <aside className="paper">
             {players}
             {endButton}
@@ -252,7 +259,10 @@ export default function Room({ room, act, busy, showRules, error, offline }) {
                   <button
                     className="btn primary"
                     disabled={busy || !canStart}
-                    onClick={() => act('start')}
+                    onClick={() => {
+                      if (room.lot && singOnPhone) caller.enable()
+                      act('start')
+                    }}
                   >
                     <Play size={20} fill="currentColor" />
                     {ended ? 'Volver a jugar' : 'Empezar partida'}

@@ -9,12 +9,14 @@ async function loadTrack(ctx, url) {
   return ctx.decodeAudioData(await response.arrayBuffer())
 }
 
-// Start the context from the remote's click for browsers that block autoplay.
-export default function useCaller(room) {
+// Start the context from a click for browsers that block autoplay.
+export default function useCaller(room, automatic = true) {
   const context = useRef(null)
   const [names, setNames] = useState(null)
   const clues = useRef(null)
-  const [enabled, setEnabled] = useState(false)
+  const [running, setRunning] = useState(false)
+  const [preference, setPreference] = useState(null)
+  const enabled = running && (preference ?? automatic)
   const [failed, setFailed] = useState(false)
   const lot = room?.lot
   const number = lot?.winner
@@ -29,11 +31,11 @@ export default function useCaller(room) {
       if (!context.current) context.current = new Audio()
       const ctx = context.current
       ctx.onstatechange = () => {
-        if (ctx.state !== 'running') setEnabled(false)
+        if (ctx.state !== 'running') setRunning(false)
       }
       ctx
         .resume()
-        .then(() => setEnabled(ctx.state === 'running'))
+        .then(() => setRunning(ctx.state === 'running'))
         .catch(() => setFailed(true))
       setFailed(false)
     } catch {
@@ -108,6 +110,10 @@ export default function useCaller(room) {
     enable,
     enabled: enabled && !failed,
     failed,
-    toggle: () => (enabled && !failed ? setEnabled(false) : enable()),
+    toggle() {
+      const turnOn = !enabled || failed
+      setPreference(turnOn)
+      if (turnOn) enable()
+    },
   }
 }

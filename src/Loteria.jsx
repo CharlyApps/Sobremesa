@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Clock3, Pause, Play, SkipForward, Trophy } from 'lucide-react'
+import { Clock3, Pause, Play, SkipForward, Trophy, Volume2, VolumeX } from 'lucide-react'
 import { figures, speeds, boardSize } from '../shared/figures.js'
 import { pregones } from '../shared/pregones.js'
 import { LoteriaCard } from './GamePicker.jsx'
@@ -110,10 +110,11 @@ export function Winner({ winner, me }) {
   )
 }
 
-export function Board({ room, act, busy }) {
+export function Board({ room, act, busy, caller }) {
   const { lot } = room
   const { marked, called, board } = lot
-  const number = called[called.length - 1]
+  const announced = lot.revealAt ? called.slice(0, -1) : called
+  const pending = board.filter((n) => announced.includes(n) && !marked.includes(n))
   const full = marked.length === boardSize
   const [notice, setNotice] = useState('')
   useEffect(() => {
@@ -122,16 +123,31 @@ export function Board({ room, act, busy }) {
     return () => clearTimeout(timer)
   }, [notice])
   const table = lot.table ?? room.players.findIndex((p) => p.id === room.me) + 1
-  const [hints, setHints] = useState(false)
+  const voiceLabel = caller.failed
+    ? 'Reintentar voz'
+    : caller.enabled
+      ? 'Silenciar este celular'
+      : 'Activar voz en este celular'
   return (
     <section className="lottery-table">
       <div className="current-call">
-        {!lot.revealAt && <LoteriaCard number={number} />}
-        <div aria-live="polite">
+        <button
+          type="button"
+          className="phone-voice"
+          onClick={caller.toggle}
+          aria-pressed={caller.enabled}
+          aria-label={voiceLabel}
+          title={voiceLabel}
+        >
+          {caller.enabled ? <Volume2 /> : <VolumeX />}
+        </button>
+        <div>
           <small>
             Carta {called.length} de {figures.length}
           </small>
-          {lot.revealAt ? <p>{pregones[number - 1]}</p> : <h2>{figures[number - 1]}</h2>}
+          <h2 aria-live="polite" aria-atomic="true">
+            {pending.length} {pending.length === 1 ? 'pendiente' : 'pendientes'}
+          </h2>
         </div>
         <Countdown lot={lot} />
       </div>
@@ -146,19 +162,16 @@ export function Board({ room, act, busy }) {
         <div className="board">
           {board.map((n) => {
             const done = marked.includes(n)
-            const ready = called.includes(n) && !(lot.revealAt && n === number)
             return (
               <button
                 key={n}
-                className={done ? 'marked' : hints && ready ? 'hint' : ''}
                 disabled={busy || done}
                 onClick={() => {
-                  setNotice(ready ? '' : figures[n - 1] + ' todavía no ha salido.')
-                  if (ready) act('mark', n)
+                  if (!pending.includes(n)) return setNotice('Esa figura todavía no ha salido.')
+                  setNotice('')
+                  act('mark', n)
                 }}
-                aria-label={
-                  n + '. ' + figures[n - 1] + (done ? ', marcada' : ready ? ', marcar' : ', aún no sale')
-                }
+                aria-label={n + '. ' + figures[n - 1] + (done ? ', marcada' : '')}
               >
                 <LoteriaCard number={n} />
                 {done && <i className="bean" aria-hidden="true" />}
@@ -172,14 +185,12 @@ export function Board({ room, act, busy }) {
           <Trophy /> ¡Lotería!
         </button>
       ) : (
-        <div className="mark-tip">
-          <p role="status">
-            {notice || (hints ? 'Marca las figuras resaltadas.' : 'Toca la figura para marcarla.')}
-          </p>
-          <button type="button" aria-pressed={hints} onClick={() => setHints(!hints)}>
-            {hints ? 'Ocultar pistas' : 'Ver pistas'}
-          </button>
-        </div>
+        <p className="mark-tip" role="status">
+          {notice ||
+            (caller.failed
+              ? 'Toca la bocina para reintentar el audio.'
+              : 'Toca la figura que escuches.')}
+        </p>
       )}
       <Controls {...{ lot, act, busy }} />
       {lot.controls && called.length < figures.length && <Speed {...{ lot, act, busy }} />}

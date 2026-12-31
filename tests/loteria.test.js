@@ -74,9 +74,20 @@ test('hay 54 pregones opcionales, una carta boca abajo no se marca y el modo rá
   assert.equal(view(guest, 3700).revealIn, 0)
 })
 
+test('el celular sabe si hay una TV vinculada sin recibir su clave', () => {
+  const room = createRoom('Ana', 0, false, 'loteria')
+  const host = room.players[0].token
+  assert.equal(snapshot(room, host, 0).lot.hasScreen, false)
+  update(room, { action: 'connect-tv' }, 1)
+  const view = snapshot(room, host, 1)
+  assert.equal(view.lot.hasScreen, true)
+  assert.ok(!JSON.stringify(view).includes(room.screenToken))
+})
+
 test('solo el anfitrión y la pantalla de origen pasan cartas, la TV nunca ocupa un asiento', () => {
   const { room, host, guest, tv, observer, view, act } = setup()
   assert.equal(room.players.length, 2)
+  assert.equal(view(host).hasScreen, true)
   assert.equal(view(tv).controls, true)
   assert.equal(view(observer).controls, false)
   assert.equal(view(guest).controls, false)

@@ -97,6 +97,7 @@ export function lotteryView(room, me, token, now) {
   return {
     called,
     seconds,
+    hasScreen: Boolean(room.screenToken),
     verses: room.lot.verses ?? false,
     revealIn: room.phase === 'playing' ? Math.max(0, (room.lot.revealAt ?? 0) - now) : 0,
     winner,

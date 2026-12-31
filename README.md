@@ -14,8 +14,8 @@ Se mezclan los cuatro temas de las 100 tarjetas. Tanto las tarjetas respondidas 
 ## Lotería mexicana
 
 1. El anfitrión elige el ritmo y empieza desde el celular. Por defecto sale una carta cada 5 segundos. También se puede elegir 3, 8 o 12 segundos o pasar las cartas manualmente.
-2. Cada persona recibe un cartón numerado de 4 × 4. Las 54 cartas salen al azar sin repetirse. Busca la figura por su número, ilustración o nombre y tócala para ponerle un frijolito. Si llegas tarde, puedes marcar las figuras que ya salieron. Pulsa **Ver pistas** para resaltar las que te faltan.
-3. El anfitrión y la TV que creó la sala pueden adelantar una carta, cambiar el ritmo, pausar o reanudar. Otra pantalla conectada por código solo muestra y canta las cartas. La voz se puede silenciar en cada TV. Después de recargar la página puede hacer falta pulsar **Activar voz**.
+2. Cada persona recibe un cartón numerado de 4 × 4. Las 54 cartas salen al azar sin repetirse. Escucha cada nombre y toca la figura para ponerle un frijolito. El contador de **pendientes** indica cuántas figuras de tu cartón ya se cantaron y siguen sin marcar. Las casillas conservan su aspecto hasta que las marques, incluso si llegas tarde.
+3. El anfitrión y la TV que creó la sala pueden adelantar una carta, cambiar el ritmo, pausar o reanudar. Otra pantalla conectada por código solo muestra y canta las cartas. Si la sala se juega sin TV, el celular del anfitrión canta al empezar. Usa la bocina para activar o silenciar la voz en cada dispositivo. Tras recargar la página puede hacer falta volver a activarla.
 4. Al completar las 16 casillas pulsa **¡Lotería!**. La primera tabla completa validada por el servidor gana. Al agotarse el mazo aún se pueden marcar figuras y reclamar la victoria. La revancha reparte tablas nuevas.
 
 La TV canta el nombre de cada figura. En la sala de espera, el anfitrión puede activar los **pregones** para escuchar una pista antes de que se voltee la carta. A 3 segundos por carta se usa únicamente el nombre. Los pregones son originales y están en `shared/pregones.js`.
